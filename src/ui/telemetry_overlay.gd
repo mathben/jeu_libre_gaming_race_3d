@@ -22,7 +22,7 @@ func _ready() -> void:
 	add_child(_root)
 
 	_label = Label.new()
-	_label.position = Vector2(1500, 300)
+	_label.position = Vector2(10, 750)
 	_label.add_theme_font_size_override("font_size", 13)
 	_label.add_theme_color_override("font_color", Color.GREEN)
 	_root.add_child(_label)
