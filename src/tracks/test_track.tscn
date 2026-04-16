@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://test_track"]
+[gd_scene load_steps=6 format=3 uid="uid://test_track"]
 
 [ext_resource type="Script" path="res://src/tracks/track_manager.gd" id="1"]
 
@@ -6,6 +6,9 @@
 
 [sub_resource type="StandardMaterial3D" id="mat_asphalt"]
 albedo_color = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_checkpoint"]
+size = Vector3(15, 3, 1)
 
 [sub_resource type="StandardMaterial3D" id="mat_grass"]
 albedo_color = Color(0.15, 0.45, 0.1, 1)
@@ -75,3 +78,43 @@ sky = null
 ambient_light_color = Color(0.4, 0.45, 0.5, 1)
 ambient_light_energy = 0.5
 tonemap_mode = 2
+
+[node name="Checkpoint0" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Shape0" type="CollisionShape3D" parent="Checkpoint0"]
+shape = SubResource("BoxShape3D_checkpoint")
+
+[node name="Checkpoint0Script" type="Node" parent="Checkpoint0"]
+script = preload("res://src/tracks/checkpoint_area.gd")
+checkpoint_index = 0
+
+[node name="Checkpoint1" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1, 150)
+
+[node name="Shape1" type="CollisionShape3D" parent="Checkpoint1"]
+shape = SubResource("BoxShape3D_checkpoint")
+
+[node name="Checkpoint1Script" type="Node" parent="Checkpoint1"]
+script = preload("res://src/tracks/checkpoint_area.gd")
+checkpoint_index = 1
+
+[node name="Checkpoint2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 1, 0)
+
+[node name="Shape2" type="CollisionShape3D" parent="Checkpoint2"]
+shape = SubResource("BoxShape3D_checkpoint")
+
+[node name="Checkpoint2Script" type="Node" parent="Checkpoint2"]
+script = preload("res://src/tracks/checkpoint_area.gd")
+checkpoint_index = 2
+
+[node name="Checkpoint3" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 1, -150)
+
+[node name="Shape3" type="CollisionShape3D" parent="Checkpoint3"]
+shape = SubResource("BoxShape3D_checkpoint")
+
+[node name="Checkpoint3Script" type="Node" parent="Checkpoint3"]
+script = preload("res://src/tracks/checkpoint_area.gd")
+checkpoint_index = 3
