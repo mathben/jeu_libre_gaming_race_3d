@@ -1,4 +1,5 @@
 #include "register_types.h"
+#include "tire_model.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -10,7 +11,7 @@ void initialize_vehicle_physics_module(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
     }
-    // Classes registered here as they're created
+    ClassDB::register_class<TireModel>();
 }
 
 void uninitialize_vehicle_physics_module(ModuleInitializationLevel p_level) {
