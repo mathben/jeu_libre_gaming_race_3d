@@ -18,6 +18,9 @@ const DustScene = preload("res://src/vehicles/dust_particles.gd")
 const SkySetupScript = preload("res://src/tracks/sky_setup.gd")
 const CheckpointArrowScene = preload("res://src/ui/checkpoint_arrow.gd")
 const CollisionEffectScene = preload("res://src/vehicles/collision_effect.gd")
+const RaceBannerScene = preload("res://src/ui/race_banner.gd")
+const SpeedTrapScene = preload("res://src/ui/speed_trap.gd")
+const LapTimesScene = preload("res://src/ui/lap_times_display.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -30,6 +33,7 @@ var _race_active: bool = false
 var _countdown: Node
 var _lap_times: Array = []
 var _ai_spawner: Node = null
+var _lap_display: Node = null
 
 func _ready() -> void:
 	# Load selected track (replace default if different)
@@ -99,6 +103,29 @@ func _ready() -> void:
 	arrow.checkpoint_system = checkpoint_system
 	arrow.position = Vector2(940, 115)
 	minimap_layer.add_child(arrow)
+
+	# Race banners (wrong way, new lap, final lap)
+	var banner_layer := CanvasLayer.new()
+	add_child(banner_layer)
+	var banner := Control.new()
+	banner.set_script(RaceBannerScene)
+	banner.vehicle_body = vehicle
+	banner.checkpoint_system = checkpoint_system
+	banner_layer.add_child(banner)
+
+	# Speed trap (below minimap)
+	var trap := Control.new()
+	trap.set_script(SpeedTrapScene)
+	trap.vehicle_body = vehicle
+	trap.position = Vector2(20, 180)
+	minimap_layer.add_child(trap)
+
+	# Lap times list (left side under speed trap)
+	_lap_display = Control.new()
+	_lap_display.set_script(LapTimesScene)
+	_lap_display.checkpoint_system = checkpoint_system
+	_lap_display.position = Vector2(20, 220)
+	minimap_layer.add_child(_lap_display)
 
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
@@ -203,6 +230,8 @@ func _on_go() -> void:
 
 func _on_lap_completed(lap_number: int, lap_time: float) -> void:
 	_lap_times.append(lap_time)
+	if _lap_display and _lap_display.has_method("add_lap"):
+		_lap_display.add_lap(lap_number, lap_time)
 	var was_best: bool = GameState.get_track_record(GameState.selected_track) < 0 or lap_time < GameState.get_track_record(GameState.selected_track)
 	GameState.save_lap_record(GameState.selected_track, lap_time)
 	if was_best and lap_number > 1:

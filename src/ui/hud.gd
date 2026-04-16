@@ -61,8 +61,17 @@ func _process(_delta: float) -> void:
 			time_label.text = _format_time(checkpoint_system.get_current_time())
 			if checkpoint_system.best_lap_time > 0:
 				best_time_label.text = "BEST: %s" % _format_time(checkpoint_system.best_lap_time)
+				# Delta time indicator
+				var current: float = checkpoint_system.get_current_time()
+				var delta_t: float = current - checkpoint_system.best_lap_time
+				if checkpoint_system.current_lap > 0:
+					if delta_t < 0:
+						best_time_label.add_theme_color_override("font_color", Color.GREEN)
+					else:
+						best_time_label.add_theme_color_override("font_color", Color.RED)
 			else:
 				best_time_label.text = "BEST: --:--.---"
+				best_time_label.add_theme_color_override("font_color", Color.WHITE)
 
 func _format_time(seconds: float) -> String:
 	var mins := int(seconds) / 60
