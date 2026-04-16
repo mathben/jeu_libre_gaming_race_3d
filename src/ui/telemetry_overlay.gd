@@ -32,6 +32,22 @@ func _ready() -> void:
 	_graph.size = Vector2(400, 200)
 	_root.add_child(_graph)
 
+	var controls := Label.new()
+	controls.position = Vector2(10, 490)
+	controls.add_theme_font_size_override("font_size", 12)
+	controls.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
+	controls.text = "--- CONTROLS ---\n"
+	controls.text += "W      Gas (accelerate)\n"
+	controls.text += "S      Brake\n"
+	controls.text += "A      Steer right\n"
+	controls.text += "D      Steer left\n"
+	controls.text += "E      Shift up\n"
+	controls.text += "Q      Shift down\n"
+	controls.text += "C      Toggle camera\n"
+	controls.text += "T/F3   Toggle telemetry\n"
+	controls.text += "R      Reset timer/graph"
+	_root.add_child(controls)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and (event.keycode == KEY_F3 or event.keycode == KEY_T):
 		_visible = not _visible
