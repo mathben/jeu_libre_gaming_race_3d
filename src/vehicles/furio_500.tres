@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Furio 500"
+body_color = Color(0.9, 0.7, 0.0)
 category = "Supercar"
 horsepower = 520
 tire_type = "Competition"

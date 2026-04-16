@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Nemesis GT3"
+body_color = Color(0.0, 0.6, 0.3)
 category = "GT Course"
 horsepower = 600
 tire_type = "Competition+"

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Vortex RS"
+body_color = Color(0.6, 0.0, 0.6)
 category = "Hypercar V10"
 horsepower = 750
 tire_type = "Slick"

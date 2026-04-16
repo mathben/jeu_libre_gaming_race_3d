@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Strada RS"
+body_color = Color(0.7, 0.1, 0.1)
 category = "Berline Sport"
 horsepower = 220
 tire_type = "Sport"

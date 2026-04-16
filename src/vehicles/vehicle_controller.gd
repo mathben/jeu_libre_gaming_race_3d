@@ -46,6 +46,15 @@ func _apply_config() -> void:
 		vehicle_body.arb_front_K = config.arb_front
 		vehicle_body.arb_rear_K = config.arb_rear
 
+	# Apply body color
+	var body_mesh := vehicle_body.get_node_or_null("BodyMesh") as CSGBox3D
+	if body_mesh and config.body_color:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = config.body_color
+		mat.metallic = 0.6
+		mat.roughness = 0.3
+		body_mesh.material = mat
+
 func _physics_process(_delta: float) -> void:
 	if not vehicle_body:
 		return

@@ -9,6 +9,7 @@ extends Resource
 @export var horsepower: int = 200
 @export var tire_type: String = "Sport"
 @export var max_steer_angle: float = 0.55
+@export var body_color: Color = Color(0.3, 0.3, 0.35)
 
 # Engine
 @export var engine_max_torque: float = 350.0

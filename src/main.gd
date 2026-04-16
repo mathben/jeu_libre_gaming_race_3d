@@ -1,9 +1,10 @@
 extends Node3D
 
-## Race scene root. Wires up vehicle, track, HUD, camera, countdown.
+## Race scene root. Wires up vehicle, track, HUD, camera, countdown, pause.
 
 const CountdownScene = preload("res://src/ui/countdown.gd")
-const EngineSoundScene = preload("res://src/audio/engine_sound.gd")
+const PauseMenuScene = preload("res://src/ui/pause_menu.gd")
+const RaceResultsScene = preload("res://src/ui/race_results.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -14,6 +15,7 @@ const EngineSoundScene = preload("res://src/audio/engine_sound.gd")
 var _use_chase_cam: bool = true
 var _race_active: bool = false
 var _countdown: Node
+var _lap_times: Array = []
 
 func _ready() -> void:
 	# Load selected track (replace default if different)
@@ -28,7 +30,7 @@ func _ready() -> void:
 			add_child(track)
 			move_child(track, 0)
 
-	# Apply selected car config if available
+	# Apply selected car config
 	if GameState.selected_car_config:
 		var controller := vehicle.get_node("Controller") as VehicleController
 		if controller:
@@ -37,22 +39,33 @@ func _ready() -> void:
 
 	hud.setup(vehicle, checkpoint_system)
 
-	var telemetry := $Telemetry as TelemetryOverlay
-	if telemetry:
-		telemetry.vehicle_body = vehicle
+	# Connect lap tracking
+	checkpoint_system.lap_completed.connect(_on_lap_completed)
+	checkpoint_system.race_finished.connect(_on_race_finished)
 
+	# Audio
 	var engine_snd := $EngineSound
 	if engine_snd:
 		engine_snd.vehicle_body = vehicle
-
 	var tire_snd := $TireScreech
 	if tire_snd:
 		tire_snd.vehicle_body = vehicle
 
+	# Telemetry
+	var telemetry := $Telemetry as TelemetryOverlay
+	if telemetry:
+		telemetry.vehicle_body = vehicle
+
+	# Pause menu
+	var pause := CanvasLayer.new()
+	pause.set_script(PauseMenuScene)
+	pause.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pause)
+
 	chase_cam.current = true
 	hood_cam.current = false
 
-	# Block input during countdown (don't freeze — suspension needs to settle)
+	# Countdown
 	_race_active = false
 	GameState.race_active = false
 	var cd_node := CanvasLayer.new()
@@ -67,11 +80,18 @@ func _on_go() -> void:
 	GameState.race_active = true
 	checkpoint_system.race_start()
 
+func _on_lap_completed(lap_number: int, lap_time: float) -> void:
+	_lap_times.append(lap_time)
+
+func _on_race_finished(total_time: float) -> void:
+	GameState.race_active = false
+	var results := CanvasLayer.new()
+	results.set_script(RaceResultsScene)
+	add_child(results)
+	results.show_results(_lap_times, checkpoint_system.best_lap_time, total_time)
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("camera_toggle"):
 		_use_chase_cam = not _use_chase_cam
 		chase_cam.current = _use_chase_cam
 		hood_cam.current = not _use_chase_cam
-
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		get_tree().change_scene_to_file("res://src/ui/main_menu.tscn")
