@@ -28,7 +28,8 @@ var _ai_configs: Array[Dictionary] = [
 	{"name": "AI Furio", "config": "res://src/vehicles/furio_500.tres", "speed": 70.0, "offset": Vector3(3, 0, -30)},
 ]
 
-func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> void:
+func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
+	var spawned: Array = []
 	for ai_data in _ai_configs:
 		var car_instance: Node = vehicle_scene.instantiate()
 		car_instance.name = ai_data["name"]
@@ -68,3 +69,5 @@ func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> void:
 			mat.metallic = 0.4
 			mat.roughness = 0.5
 			body_mesh.material = mat
+		spawned.append(car_instance)
+	return spawned

@@ -9,6 +9,9 @@ const MinimapScene = preload("res://src/ui/minimap.gd")
 const SkidMarksScene = preload("res://src/vehicles/skid_marks.gd")
 const AISpawnerScript = preload("res://src/ai/ai_spawner.gd")
 const SpeedometerScene = preload("res://src/ui/speedometer.gd")
+const PositionDisplayScene = preload("res://src/ui/position_display.gd")
+const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
+const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -59,6 +62,13 @@ func _ready() -> void:
 	speedo.position = Vector2(30, 600)
 	minimap_layer.add_child(speedo)
 
+	# Position display (top-right)
+	var pos_display := Control.new()
+	pos_display.set_script(PositionDisplayScene)
+	pos_display.player_body = vehicle
+	pos_display.position = Vector2(1750, 20)
+	minimap_layer.add_child(pos_display)
+
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
 	checkpoint_system.race_finished.connect(_on_race_finished)
@@ -88,13 +98,30 @@ func _ready() -> void:
 	skids.vehicle_body = vehicle
 	add_child(skids)
 
+	# Exhaust particles
+	var exhaust := GPUParticles3D.new()
+	exhaust.set_script(ExhaustScene)
+	vehicle.add_child(exhaust)
+
+	# Headlights
+	var lights := Node3D.new()
+	lights.set_script(HeadlightsScene)
+	vehicle.add_child(lights)
+
+	# Track all cars for position
+	var all_cars: Array = [vehicle]
+
 	# AI opponents (oval track only)
 	if not GameState.selected_track or GameState.selected_track == "res://src/tracks/test_track.tscn":
 		var spawner := Node.new()
 		spawner.set_script(AISpawnerScript)
 		add_child(spawner)
 		var car_scene: PackedScene = load("res://src/vehicles/vehicle_controller.tscn")
-		spawner.spawn_opponents(self, car_scene)
+		var ai_cars: Array = spawner.spawn_opponents(self, car_scene)
+		all_cars.append_array(ai_cars)
+
+	# Register cars for position display
+	pos_display.register_cars(all_cars)
 
 	chase_cam.current = true
 	hood_cam.current = false
