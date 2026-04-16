@@ -50,6 +50,13 @@ func _physics_process(_delta: float) -> void:
 	if not vehicle_body:
 		return
 
+	# Block input during countdown
+	if not GameState.race_active:
+		vehicle_body.set_throttle(0.0)
+		vehicle_body.set_brake(1.0)  # hold brakes during countdown
+		vehicle_body.set_steering(0.0)
+		return
+
 	var throttle := Input.get_action_strength("throttle")
 	var brake := Input.get_action_strength("brake")
 	vehicle_body.set_throttle(throttle)

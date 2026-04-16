@@ -36,8 +36,9 @@ func _ready() -> void:
 	chase_cam.current = true
 	hood_cam.current = false
 
-	# Freeze car and start countdown
-	vehicle.freeze = true
+	# Block input during countdown (don't freeze — suspension needs to settle)
+	_race_active = false
+	GameState.race_active = false
 	var cd_node := CanvasLayer.new()
 	cd_node.set_script(CountdownScene)
 	_countdown = cd_node
@@ -46,8 +47,8 @@ func _ready() -> void:
 	_countdown.start()
 
 func _on_go() -> void:
-	vehicle.freeze = false
 	_race_active = true
+	GameState.race_active = true
 	checkpoint_system.race_start()
 
 func _input(event: InputEvent) -> void:
