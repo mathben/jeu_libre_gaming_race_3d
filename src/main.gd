@@ -26,6 +26,10 @@ func _ready() -> void:
 	if telemetry:
 		telemetry.vehicle_body = vehicle
 
+	var engine_snd := $EngineSound as EngineSound
+	if engine_snd:
+		engine_snd.vehicle_body = vehicle
+
 	chase_cam.current = true
 	hood_cam.current = false
 

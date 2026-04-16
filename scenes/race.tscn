@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://race_scene"]
+[gd_scene load_steps=9 format=3 uid="uid://race_scene"]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/tracks/test_track.tscn" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/camera/hood_camera.gd" id="6"]
 [ext_resource type="Script" path="res://src/tracks/checkpoint_system.gd" id="7"]
 [ext_resource type="Script" path="res://src/ui/telemetry_overlay.gd" id="8"]
+[ext_resource type="Script" path="res://src/audio/engine_sound.gd" id="9"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -35,3 +36,6 @@ current = false
 
 [node name="Telemetry" type="CanvasLayer" parent="."]
 script = ExtResource("8")
+
+[node name="EngineSound" type="AudioStreamPlayer" parent="."]
+script = ExtResource("9")
