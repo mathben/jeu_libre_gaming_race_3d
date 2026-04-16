@@ -46,5 +46,9 @@ extends Resource
 @export var arb_front: float = 5000.0
 @export var arb_rear: float = 3000.0
 
+# Differential
+@export var diff_slip_max: float = 0.75
+@export var diff_lock_tq: float = 300.0
+
 # Wheels
 @export var wheel_radius: float = 0.33

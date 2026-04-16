@@ -33,4 +33,6 @@ suspension_stiffness = 80000.0
 suspension_damping = 8000.0
 arb_front = 8000.0
 arb_rear = 5000.0
+diff_slip_max = 0.95
+diff_lock_tq = 500.0
 wheel_radius = 0.34
