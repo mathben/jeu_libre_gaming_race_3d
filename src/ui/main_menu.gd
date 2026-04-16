@@ -10,6 +10,7 @@ func _ready() -> void:
 	move_child(bg, 0)  # behind everything
 
 	%PlayButton.pressed.connect(_on_play)
+	%RecordsButton.pressed.connect(_on_records)
 	%QuitButton.pressed.connect(_on_quit)
 
 	# Add best time display if available
@@ -33,6 +34,9 @@ func _ready() -> void:
 
 func _on_play() -> void:
 	get_tree().change_scene_to_file("res://src/ui/car_select.tscn")
+
+func _on_records() -> void:
+	get_tree().change_scene_to_file("res://src/ui/records_screen.tscn")
 
 func _on_quit() -> void:
 	get_tree().quit()

@@ -25,6 +25,7 @@ const WeatherScene = preload("res://src/weather/weather_system.gd")
 const TrackLimitsScene = preload("res://src/tracks/track_limits.gd")
 const GearDisplayScene = preload("res://src/ui/gear_display.gd")
 const NitroBarScene = preload("res://src/ui/nitro_bar.gd")
+const ControlsHelpScene = preload("res://src/ui/controls_help.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -238,6 +239,14 @@ func _ready() -> void:
 	lb.position = Vector2(1550, 100)
 	minimap_layer.add_child(lb)
 	lb.register_cars(all_cars)
+
+	# Controls help overlay (H or F1)
+	var help_layer := CanvasLayer.new()
+	help_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(help_layer)
+	var help := Control.new()
+	help.set_script(ControlsHelpScene)
+	help_layer.add_child(help)
 
 	chase_cam.current = true
 	hood_cam.current = false

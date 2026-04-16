@@ -108,8 +108,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("shift_down"):
 		vehicle_body.shift_down()
 
-	# Nitro boost (N or Space)
-	var nitro_pressed: bool = Input.is_key_pressed(KEY_N) or Input.is_key_pressed(KEY_SPACE)
+	# Nitro boost (N, Space, or gamepad A)
+	var nitro_pressed: bool = Input.is_action_pressed("nitro")
 	if nitro_pressed and _nitro_charge > 0.0 and speed > 5.0:
 		_nitro_active = true
 		_nitro_charge -= delta * 25.0  # drains in 4 seconds
