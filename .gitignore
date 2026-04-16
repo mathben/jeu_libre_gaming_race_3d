@@ -16,3 +16,12 @@ Thumbs.db
 
 # GDExtension build artifacts
 gdextension/bin/
+
+# Python venv
+venv/
+
+# Local Godot binary
+bin/
+
+# Test binaries
+gdextension/tests/test_runner
