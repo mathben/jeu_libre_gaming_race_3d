@@ -82,14 +82,14 @@ func _add_kerb_box_rotated(pos: Vector3, size: Vector3, mat: StandardMaterial3D,
 	add_child(mesh)
 
 func _generate_start_line(pos: Vector3) -> void:
-	# White start/finish line across the track
-	_add_kerb_box(Vector3(pos.x, 0.005, pos.z), Vector3(TRACK_WIDTH, 0.01, 2.0), mat_white)
+	# White start/finish line across the track (raised above track to avoid z-fighting)
+	_add_kerb_box(Vector3(pos.x, 0.02, pos.z), Vector3(TRACK_WIDTH, 0.01, 2.0), mat_white)
 	# Checkerboard pattern
 	var mat_black := StandardMaterial3D.new()
 	mat_black.albedo_color = Color(0.1, 0.1, 0.1)
 	for i in range(12):
 		var xp: float = pos.x - HALF_TRACK + float(i) + 0.5
 		var mat_sq: StandardMaterial3D = mat_black if (i % 2 == 0) else mat_white
-		_add_kerb_box(Vector3(xp, 0.006, pos.z + 1.5), Vector3(1.0, 0.01, 0.5), mat_sq)
+		_add_kerb_box(Vector3(xp, 0.025, pos.z + 1.5), Vector3(1.0, 0.01, 0.5), mat_sq)
 		var mat_sq2: StandardMaterial3D = mat_white if (i % 2 == 0) else mat_black
-		_add_kerb_box(Vector3(xp, 0.006, pos.z + 2.0), Vector3(1.0, 0.01, 0.5), mat_sq2)
+		_add_kerb_box(Vector3(xp, 0.025, pos.z + 2.0), Vector3(1.0, 0.01, 0.5), mat_sq2)
