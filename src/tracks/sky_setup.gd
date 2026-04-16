@@ -25,9 +25,9 @@ func setup_sky(parent: Node) -> void:
 	env.ambient_light_source = 2  # AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.4
 	env.tonemap_mode = 2  # ACES
-	env.ssao_enabled = true
-	env.glow_enabled = true
-	env.glow_intensity = 0.3
+	# SSAO and glow disabled — too expensive for integrated GPUs
+	env.ssao_enabled = false
+	env.glow_enabled = false
 
 	var env_node := WorldEnvironment.new()
 	env_node.environment = env

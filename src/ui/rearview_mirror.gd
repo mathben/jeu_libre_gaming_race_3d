@@ -12,8 +12,8 @@ func _ready() -> void:
 	size = Vector2(320, 100)
 
 	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(640, 200)
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.size = Vector2i(320, 100)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	_viewport.transparent_bg = false
 	add_child(_viewport)
 

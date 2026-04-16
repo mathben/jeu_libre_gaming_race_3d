@@ -12,8 +12,8 @@ var vehicle_body: VehicleBody
 
 func _ready() -> void:
 	_rain_particles = GPUParticles3D.new()
-	_rain_particles.amount = 2000
-	_rain_particles.lifetime = 1.5
+	_rain_particles.amount = 500
+	_rain_particles.lifetime = 1.0
 	_rain_particles.emitting = false
 	_rain_particles.visibility_aabb = AABB(Vector3(-30, -5, -30), Vector3(60, 20, 60))
 
