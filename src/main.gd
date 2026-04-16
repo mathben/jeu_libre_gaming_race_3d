@@ -1,6 +1,6 @@
 extends Node3D
 
-## Race scene root. Wires up vehicle, track, HUD, camera.
+## Race scene root. Wires up vehicle, track, HUD, camera, countdown.
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -9,6 +9,8 @@ extends Node3D
 @onready var hood_cam: HoodCamera = $HoodCamera
 
 var _use_chase_cam: bool = true
+var _race_active: bool = false
+var _countdown: Countdown
 
 func _ready() -> void:
 	# Apply selected car config if available
@@ -26,6 +28,17 @@ func _ready() -> void:
 
 	chase_cam.current = true
 	hood_cam.current = false
+
+	# Freeze car and start countdown
+	vehicle.freeze = true
+	_countdown = Countdown.new()
+	add_child(_countdown)
+	_countdown.countdown_finished.connect(_on_go)
+	_countdown.start()
+
+func _on_go() -> void:
+	vehicle.freeze = false
+	_race_active = true
 	checkpoint_system.race_start()
 
 func _input(event: InputEvent) -> void:
@@ -33,3 +46,7 @@ func _input(event: InputEvent) -> void:
 		_use_chase_cam = not _use_chase_cam
 		chase_cam.current = _use_chase_cam
 		hood_cam.current = not _use_chase_cam
+
+	# Escape to return to menu
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_tree().change_scene_to_file("res://src/ui/main_menu.tscn")
