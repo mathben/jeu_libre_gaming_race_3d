@@ -1,0 +1,25 @@
+#!/usr/bin/env python
+import os
+
+env = SConscript("godot-cpp/SConstruct")
+
+env.Append(CPPPATH=["src/"])
+sources = Glob("src/*.cpp")
+
+if env["platform"] == "linux":
+    library = env.SharedLibrary(
+        target="bin/libvehicle_physics.linux.{}".format(env["target"]),
+        source=sources,
+    )
+elif env["platform"] == "windows":
+    library = env.SharedLibrary(
+        target="bin/libvehicle_physics.windows.{}".format(env["target"]),
+        source=sources,
+    )
+elif env["platform"] == "macos":
+    library = env.SharedLibrary(
+        target="bin/libvehicle_physics.macos.{}".format(env["target"]),
+        source=sources,
+    )
+
+Default(library)
