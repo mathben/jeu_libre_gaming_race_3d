@@ -37,7 +37,7 @@ func _ready() -> void:
 	add_child(_rain_particles)
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_F5:
+	if event is InputEventKey and event.pressed and (event.keycode == KEY_F5 or event.keycode == KEY_5):
 		_raining = not _raining
 		_target_intensity = 1.0 if _raining else 0.0
 
