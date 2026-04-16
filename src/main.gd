@@ -297,3 +297,30 @@ func _input(event: InputEvent) -> void:
 		_use_chase_cam = not _use_chase_cam
 		chase_cam.current = _use_chase_cam
 		hood_cam.current = not _use_chase_cam
+
+	# Reset car to track (X key) — when stuck or flipped
+	if event is InputEventKey and event.pressed and event.keycode == KEY_X:
+		_reset_car()
+
+func _reset_car() -> void:
+	if not vehicle:
+		return
+	# Find nearest checkpoint position to respawn at
+	var cp_positions: PackedVector3Array = PackedVector3Array([
+		Vector3(0, 0.8, 0), Vector3(50, 0.8, 150),
+		Vector3(100, 0.8, 0), Vector3(50, 0.8, -150),
+	])
+	var car_pos: Vector3 = vehicle.global_position
+	var best_dist: float = 999999.0
+	var best_pos: Vector3 = Vector3(0, 0.8, -10)
+	for pos in cp_positions:
+		var d: float = car_pos.distance_to(pos)
+		if d < best_dist:
+			best_dist = d
+			best_pos = pos
+
+	vehicle.global_position = best_pos
+	vehicle.global_rotation = Vector3.ZERO
+	vehicle.set_linear_velocity(Vector3.ZERO)
+	vehicle.set_angular_velocity(Vector3.ZERO)
+	_show_notification("RESET", Color.YELLOW)

@@ -77,8 +77,24 @@ func _physics_process(_delta: float) -> void:
 
 	var throttle := Input.get_action_strength("throttle")
 	var brake := Input.get_action_strength("brake")
-	vehicle_body.set_throttle(throttle)
-	vehicle_body.set_brake(brake)
+	var speed := vehicle_body.get_speed_kmh()
+
+	# Auto-reverse: hold brake when nearly stopped → go backward
+	if brake > 0.5 and speed < 3.0 and throttle < 0.1:
+		vehicle_body.set_throttle(brake * 0.5)  # reverse uses brake as gas
+		vehicle_body.set_brake(0.0)
+		if vehicle_body.get_current_gear() != 0:
+			vehicle_body.shift_down()  # shift to reverse
+			# Keep shifting down until reverse
+			for i in range(6):
+				if vehicle_body.get_current_gear() > 0:
+					vehicle_body.shift_down()
+	else:
+		vehicle_body.set_throttle(throttle)
+		vehicle_body.set_brake(brake)
+		# Shift out of reverse when accelerating forward
+		if throttle > 0.1 and vehicle_body.get_current_gear() == 0:
+			vehicle_body.shift_up()
 
 	var steer_input := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
 	# Scale steering by car's max_steer_angle relative to the default (0.55 rad)
