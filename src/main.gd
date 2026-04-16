@@ -7,6 +7,8 @@ const PauseMenuScene = preload("res://src/ui/pause_menu.gd")
 const RaceResultsScene = preload("res://src/ui/race_results.gd")
 const MinimapScene = preload("res://src/ui/minimap.gd")
 const SkidMarksScene = preload("res://src/vehicles/skid_marks.gd")
+const AISpawnerScript = preload("res://src/ai/ai_spawner.gd")
+const SpeedometerScene = preload("res://src/ui/speedometer.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -41,7 +43,7 @@ func _ready() -> void:
 
 	hud.setup(vehicle, checkpoint_system)
 
-	# Minimap
+	# Minimap (top-left)
 	var minimap_layer := CanvasLayer.new()
 	add_child(minimap_layer)
 	var minimap := Control.new()
@@ -49,6 +51,13 @@ func _ready() -> void:
 	minimap.vehicle_body = vehicle
 	minimap.position = Vector2(20, 20)
 	minimap_layer.add_child(minimap)
+
+	# Speedometer (bottom-left)
+	var speedo := Control.new()
+	speedo.set_script(SpeedometerScene)
+	speedo.vehicle_body = vehicle
+	speedo.position = Vector2(30, 600)
+	minimap_layer.add_child(speedo)
 
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
@@ -78,6 +87,14 @@ func _ready() -> void:
 	skids.set_script(SkidMarksScene)
 	skids.vehicle_body = vehicle
 	add_child(skids)
+
+	# AI opponents (oval track only)
+	if not GameState.selected_track or GameState.selected_track == "res://src/tracks/test_track.tscn":
+		var spawner := Node.new()
+		spawner.set_script(AISpawnerScript)
+		add_child(spawner)
+		var car_scene: PackedScene = load("res://src/vehicles/vehicle_controller.tscn")
+		spawner.spawn_opponents(self, car_scene)
 
 	chase_cam.current = true
 	hood_cam.current = false
