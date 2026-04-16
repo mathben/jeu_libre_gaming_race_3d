@@ -40,12 +40,17 @@ func _process(_delta: float) -> void:
 
 	# Timing
 	if checkpoint_system:
-		lap_label.text = "LAP %d" % checkpoint_system.current_lap
-		time_label.text = _format_time(checkpoint_system.get_current_time())
-		if checkpoint_system.best_lap_time > 0:
-			best_time_label.text = "BEST: %s" % _format_time(checkpoint_system.best_lap_time)
+		if checkpoint_system.is_finished:
+			lap_label.text = "FINISHED!"
+			time_label.text = _format_time(checkpoint_system.best_lap_time)
+			best_time_label.text = "BEST: %s  [ESC] Menu" % _format_time(checkpoint_system.best_lap_time)
 		else:
-			best_time_label.text = "BEST: --:--.---"
+			lap_label.text = "LAP %d/%d" % [checkpoint_system.current_lap + 1, checkpoint_system.total_laps]
+			time_label.text = _format_time(checkpoint_system.get_current_time())
+			if checkpoint_system.best_lap_time > 0:
+				best_time_label.text = "BEST: %s" % _format_time(checkpoint_system.best_lap_time)
+			else:
+				best_time_label.text = "BEST: --:--.---"
 
 func _format_time(seconds: float) -> String:
 	var mins := int(seconds) / 60

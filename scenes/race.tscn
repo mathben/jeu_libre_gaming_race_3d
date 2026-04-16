@@ -21,6 +21,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -10)
 [node name="CheckpointSystem" type="Node" parent="VehicleBody"]
 script = ExtResource("7")
 total_checkpoints = 4
+total_laps = 3
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 
