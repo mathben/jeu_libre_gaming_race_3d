@@ -69,7 +69,10 @@ void Wheel::update_physics(
     double ground_dist = get_global_position().y - collision_point.y - wheel_radius;
     double prev_x = susp.x;
     susp.x = ground_dist - susp.xMax;  // 0 = fully extended, negative = compressed
-    susp.v = (susp.x - prev_x) / dt;
+
+    // Velocity with first-frame protection (avoid massive spike on init)
+    double raw_v = (susp.x - prev_x) / dt;
+    susp.v = std::clamp(raw_v, -2.0, 2.0);  // cap at 2 m/s to prevent bounce
     susp.update();
 
     // Vertical load = suspension force + ARB contribution

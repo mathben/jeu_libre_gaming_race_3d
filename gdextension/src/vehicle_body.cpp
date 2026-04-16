@@ -168,7 +168,8 @@ void VehicleBody::_physics_process(double delta) {
         total_longitudinal += forward * wheels[i]->get_fx();
 
         // Lateral force at wheel position to create yaw torque for steering
-        Vector3 lateral = right * wheels[i]->get_fy();
+        // Negate fy: tire outputs positive fy for rightward slip, we need force opposing it
+        Vector3 lateral = right * (-wheels[i]->get_fy());
         Vector3 lat_at_wheel = Vector3(wheel_pos.x, 0, wheel_pos.z);
         apply_force(lateral, lat_at_wheel);
 

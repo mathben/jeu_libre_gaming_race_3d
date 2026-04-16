@@ -53,8 +53,11 @@ void TireModel::calculate_forces(double sx, double sy, double Fz, double surface
     double mu_eff = load_sensitivity(Fz);
     double total_force = F * Fz * mu_eff * surface_friction;
     if (s > 0.000001) {
-        out_fx = -total_force * sx / s;
-        out_fy = -total_force * sy / s;
+        // Positive = force in direction of slip component
+        // fx > 0 when sx > 0 = forward driving force
+        // fy > 0 when sy > 0 = rightward force (opposing left slide)
+        out_fx = total_force * sx / s;
+        out_fy = total_force * sy / s;
     } else {
         out_fx = 0.0;
         out_fy = 0.0;
