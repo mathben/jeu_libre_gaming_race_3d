@@ -27,6 +27,7 @@ private:
     double prev_fx = 0.0;
     double prev_fy = 0.0;
     double roll_res = 0.0;
+    double align_torque = 0.0;
     bool is_on_ground = false;
     double ground_friction = 1.0;
     double axle_fz = 0.0;  // ARB force from VehicleBody
@@ -51,6 +52,7 @@ public:
     double get_fx() const;
     double get_fy() const;
     double get_roll_res() const;
+    double get_align_torque() const;
     bool get_is_on_ground() const;
     double get_angular_velocity() const;
     double get_rpm() const;

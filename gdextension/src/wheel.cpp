@@ -132,6 +132,19 @@ void Wheel::update_physics(
     double kRollRes = 0.015;
     roll_res = vertical_load * kRollRes;
 
+    // Self-aligning torque (Speed Dreams: wheel.cpp:760-767)
+    double speed = body_velocity.length();
+    if (std::abs(sy) > 0.000001 && speed > 1.5) {
+        double optimal_slip = 0.1;
+        double align_factor = 0.6;
+        double max_torque_angle = align_factor * asin(std::min(optimal_slip, 1.0));
+        double sa = atan2(vy, std::max(std::abs(vx), 0.5));
+        align_torque = 0.025 * vertical_load * ground_friction *
+                       sin(2.0 * atan(sa / std::max(max_torque_angle, 0.01)));
+    } else {
+        align_torque = 0.0;
+    }
+
     // Wheel spin
     double net_torque = effective_throttle - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
@@ -146,6 +159,7 @@ double Wheel::get_suspension_force() const { return susp.force; }
 double Wheel::get_fx() const { return fx; }
 double Wheel::get_fy() const { return fy; }
 double Wheel::get_roll_res() const { return roll_res; }
+double Wheel::get_align_torque() const { return align_torque; }
 bool Wheel::get_is_on_ground() const { return is_on_ground; }
 double Wheel::get_angular_velocity() const { return angular_velocity; }
 double Wheel::get_rpm() const { return std::abs(angular_velocity) * 60.0 / (2.0 * Math_PI); }
