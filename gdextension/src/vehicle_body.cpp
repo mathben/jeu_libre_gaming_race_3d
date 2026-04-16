@@ -164,16 +164,27 @@ void VehicleBody::_physics_process(double delta) {
 
     // 9. Anti-roll: dampen roll and pitch angular velocity
     Vector3 angular_vel = get_angular_velocity();
-    double roll_damp = 50.0;
-    double pitch_damp = 20.0;
+    double roll_damp = 200.0;
+    double pitch_damp = 100.0;
     Vector3 local_angular = t.basis.xform_inv(angular_vel);
-    // Dampen roll (x) and pitch (z), keep yaw (y) free for steering
     Vector3 anti_roll_torque = t.basis.xform(Vector3(
         -local_angular.x * roll_damp,
         0.0,
         -local_angular.z * pitch_damp
     ));
     apply_torque(anti_roll_torque);
+
+    // 10. Self-righting: push car back upright if tilted
+    Vector3 up = t.basis.get_column(1);
+    double roll_angle = atan2(up.x, up.y);
+    double pitch_angle = atan2(-up.z, up.y);
+    double righting_strength = 500.0;
+    Vector3 righting_torque = t.basis.xform(Vector3(
+        -roll_angle * righting_strength,
+        0.0,
+        -pitch_angle * righting_strength
+    ));
+    apply_torque(righting_torque);
 }
 
 double VehicleBody::engine_torque_at_rpm(double rpm) const {

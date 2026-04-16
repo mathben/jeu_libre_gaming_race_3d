@@ -40,16 +40,17 @@ void TireModel::calculate_combined_forces(
 ) const {
     double peak = D * vertical_load * friction_coeff;
 
-    double total_slip = sqrt(slip_ratio * slip_ratio + slip_angle * slip_angle);
-    if (total_slip < 0.0001) {
-        out_fx = 0.0;
-        out_fy = 0.0;
-        return;
-    }
+    // Calculate forces independently
+    out_fx = magic_formula(slip_ratio, peak);
+    out_fy = magic_formula(slip_angle, peak);
 
-    double total_force = magic_formula(total_slip, peak);
-    out_fx = total_force * (slip_ratio / total_slip);
-    out_fy = total_force * (slip_angle / total_slip);
+    // Friction circle limit: total force cannot exceed peak
+    double total = sqrt(out_fx * out_fx + out_fy * out_fy);
+    if (total > std::abs(peak) && total > 0.0001) {
+        double scale = std::abs(peak) / total;
+        out_fx *= scale;
+        out_fy *= scale;
+    }
 }
 
 void TireModel::set_B(double val) { B = val; }
