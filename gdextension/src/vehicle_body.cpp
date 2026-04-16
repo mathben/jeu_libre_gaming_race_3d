@@ -277,6 +277,19 @@ void VehicleBody::update_engine(double dt) {
         engine_rpm = avg_wheel_rpm * gear * final_drive_ratio;
     }
     engine_rpm = std::clamp(engine_rpm, engine_idle_rpm, engine_max_rpm);
+
+    // Auto-shift
+    double shift_up_rpm = engine_max_rpm * 0.85;
+    double shift_down_rpm = engine_max_rpm * 0.30;
+
+    if (engine_rpm >= shift_up_rpm && current_gear < 6 && current_gear > 0) {
+        // Check next gear exists and has a ratio
+        if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
+            current_gear++;
+        }
+    } else if (engine_rpm <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
+        current_gear--;
+    }
 }
 
 // Input setters

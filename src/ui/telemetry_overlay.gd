@@ -75,15 +75,20 @@ func _physics_process(delta: float) -> void:
 		var throttle_input: float = Input.get_action_strength("throttle")
 		var brake_input: float = Input.get_action_strength("brake")
 
+		# Acceleration from speed delta
+		var accel: float = 0.0
+		if _speed_history.size() >= 2:
+			var prev_spd: float = _speed_history[_speed_history.size() - 2]
+			accel = (speed - prev_spd) / 3.6 / delta  # m/s²
+
 		_label.text = "=== TELEMETRY ===\n"
 		_label.text += "Speed: %.1f km/h (peak: %.1f)\n" % [speed, _peak_speed]
-		_label.text += "Speed: %.2f m/s\n" % vel.length()
-		_label.text += "RPM: %.0f\n" % rpm
-		_label.text += "Gear: %d\n" % gear
+		_label.text += "Accel: %.1f m/s² (%.2f g)\n" % [accel, accel / 9.81]
+		_label.text += "RPM: %.0f  Gear: %d (auto)\n" % [rpm, gear]
 		_label.text += "Throttle: %.0f%%  Brake: %.0f%%\n" % [throttle_input * 100, brake_input * 100]
 		_label.text += "Vel: (%.1f, %.1f, %.1f)\n" % [vel.x, vel.y, vel.z]
-		_label.text += "Time: %.1fs\n" % _time_elapsed
-		_label.text += "FPS: %.0f\n" % Engine.get_frames_per_second()
+		_label.text += "Height: %.2f m\n" % vehicle_body.global_position.y
+		_label.text += "Time: %.1fs  FPS: %.0f\n" % [_time_elapsed, Engine.get_frames_per_second()]
 		_label.text += "\n[R] reset timer/graph"
 
 		_graph.speed_history = _speed_history
