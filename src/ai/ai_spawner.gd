@@ -1,6 +1,6 @@
 extends Node
 
-## Spawns AI opponent cars on the track.
+## Spawns AI opponent cars on the track in a racing grid formation.
 
 const AIDriverScript = preload("res://src/ai/ai_driver.gd")
 
@@ -22,11 +22,16 @@ var oval_waypoints: PackedVector3Array = PackedVector3Array([
 	Vector3(0, 0.5, -120),
 ])
 
+# Grid positions: 2 cars per row, staggered, behind pole position
+# Player is at row 0 (pole). AI starts at rows 1, 2, 3.
+# Each row is 8m behind, cars offset left/right by 3m
 var _ai_configs: Array[Dictionary] = [
-	{"name": "AI Strada", "config": "res://src/vehicles/strada_rs.tres", "speed": 50.0, "offset": Vector3(3, 0, -20)},
-	{"name": "AI Veloce", "config": "res://src/vehicles/veloce_gt.tres", "speed": 60.0, "offset": Vector3(-3, 0, -25)},
-	{"name": "AI Furio", "config": "res://src/vehicles/furio_500.tres", "speed": 70.0, "offset": Vector3(3, 0, -30)},
+	{"name": "AI Strada", "config": "res://src/vehicles/strada_rs.tres", "speed": 50.0, "row": 1, "side": 1},
+	{"name": "AI Veloce", "config": "res://src/vehicles/veloce_gt.tres", "speed": 60.0, "row": 2, "side": -1},
+	{"name": "AI Furio", "config": "res://src/vehicles/furio_500.tres", "speed": 70.0, "row": 2, "side": 1},
 ]
+
+var _ai_drivers: Array = []
 
 func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 	var spawned: Array = []
@@ -34,18 +39,23 @@ func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 		var car_instance: Node = vehicle_scene.instantiate()
 		car_instance.name = ai_data["name"]
 
-		# Position behind player
-		var start_pos: Vector3 = Vector3(0, 0.8, -10) + ai_data["offset"]
-		car_instance.transform.origin = start_pos
+		# Grid position: row behind player, staggered left/right
+		var row: int = ai_data["row"]
+		var side: int = ai_data["side"]
+		var grid_pos := Vector3(
+			float(side) * 3.0,          # left/right offset
+			0.8,                         # spawn height
+			-10.0 - float(row) * 8.0    # each row 8m behind
+		)
+		car_instance.transform.origin = grid_pos
 
-		# Set collision layer 2 (car-car)
 		car_instance.collision_layer = 2
 		car_instance.collision_mask = 2
 
 		parent.add_child(car_instance)
 
 		# Apply car config
-		var config: VehicleConfig = load(ai_data["config"])
+		var config: Resource = load(ai_data["config"])
 		var controller := car_instance.get_node_or_null("Controller")
 		if controller:
 			controller.config = config
@@ -54,20 +64,37 @@ func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 		# Disable player input on AI controller
 		controller.set_physics_process(false)
 
-		# Add AI driver
+		# Add AI driver (starts disabled, enabled after countdown)
 		var ai := Node3D.new()
 		ai.set_script(AIDriverScript)
 		ai.name = "AIDriver"
 		car_instance.add_child(ai)
 		ai.setup(car_instance, oval_waypoints, ai_data["speed"])
+		ai.set_physics_process(false)  # Wait for GO
+		_ai_drivers.append(ai)
 
-		# Different color tint for AI
-		var body_mesh := car_instance.get_node_or_null("BodyMesh")
-		if body_mesh and body_mesh is CSGShape3D:
-			var mat := StandardMaterial3D.new()
-			mat.albedo_color = config.body_color
-			mat.metallic = 0.4
-			mat.roughness = 0.5
-			body_mesh.material = mat
+		# Color body + cabin
+		for part_name in ["BodyMesh", "Hood", "Spoiler", "SpoilerStandL", "SpoilerStandR"]:
+			var part := car_instance.get_node_or_null(part_name)
+			if part and part is CSGShape3D:
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = config.body_color
+				mat.metallic = 0.4
+				mat.roughness = 0.5
+				part.material = mat
+		var cabin := car_instance.get_node_or_null("Cabin")
+		if cabin and cabin is CSGShape3D:
+			var cmat := StandardMaterial3D.new()
+			cmat.albedo_color = Color(0.1, 0.1, 0.15, 1)
+			cmat.metallic = 0.3
+			cmat.roughness = 0.1
+			cabin.material = cmat
+
 		spawned.append(car_instance)
 	return spawned
+
+## Called by main.gd when countdown finishes
+func start_all_ai() -> void:
+	for ai in _ai_drivers:
+		if is_instance_valid(ai):
+			ai.set_physics_process(true)

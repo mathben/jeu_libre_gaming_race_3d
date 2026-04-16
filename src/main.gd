@@ -24,6 +24,7 @@ var _use_chase_cam: bool = true
 var _race_active: bool = false
 var _countdown: Node
 var _lap_times: Array = []
+var _ai_spawner: Node = null
 
 func _ready() -> void:
 	# Load selected track (replace default if different)
@@ -121,11 +122,11 @@ func _ready() -> void:
 
 	# AI opponents (oval track only)
 	if not GameState.selected_track or GameState.selected_track == "res://src/tracks/test_track.tscn":
-		var spawner := Node.new()
-		spawner.set_script(AISpawnerScript)
-		add_child(spawner)
+		_ai_spawner = Node.new()
+		_ai_spawner.set_script(AISpawnerScript)
+		add_child(_ai_spawner)
 		var car_scene: PackedScene = load("res://src/vehicles/vehicle_controller.tscn")
-		var ai_cars: Array = spawner.spawn_opponents(self, car_scene)
+		var ai_cars: Array = _ai_spawner.spawn_opponents(self, car_scene)
 		all_cars.append_array(ai_cars)
 
 	# Register cars for position display
@@ -148,6 +149,9 @@ func _on_go() -> void:
 	_race_active = true
 	GameState.race_active = true
 	checkpoint_system.race_start()
+	# Start AI drivers
+	if _ai_spawner and _ai_spawner.has_method("start_all_ai"):
+		_ai_spawner.start_all_ai()
 
 func _on_lap_completed(lap_number: int, lap_time: float) -> void:
 	_lap_times.append(lap_time)
