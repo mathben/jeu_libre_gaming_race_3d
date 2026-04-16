@@ -154,35 +154,49 @@ void VehicleBody::_physics_process(double delta) {
         wheels[left]->set_axle_fz(-sgn * arb_force);
     }
 
-    // 7. Apply wheel forces to body
-    Vector3 total_longitudinal = Vector3();
+    // 7. Apply wheel forces to body (Speed Dreams: car.cpp:654-669)
+    Vector3 total_force = Vector3();
+    Vector3 total_torque = Vector3();
+
     for (int i = 0; i < 4; i++) {
         if (!wheels[i] || !wheels[i]->get_is_on_ground()) continue;
 
-        Vector3 wheel_pos = wheels[i]->get_position();
         double wheel_steer = (i < 2) ? steer_rad : 0.0;
 
         Vector3 forward = -t.basis.get_column(2);
         Vector3 right = t.basis.get_column(0);
+        Vector3 up = t.basis.get_column(1);
 
         if (std::abs(wheel_steer) > 0.001) {
             forward = forward.rotated(Vector3(0, 1, 0), wheel_steer);
             right = right.rotated(Vector3(0, 1, 0), wheel_steer);
         }
 
-        // Longitudinal (drive) force at center to prevent roll
-        total_longitudinal += forward * wheels[i]->get_fx();
+        double w_fx = wheels[i]->get_fx();
+        double w_fy = -wheels[i]->get_fy();  // negate: tire positive = rightward, we need opposing
+        double w_fz = wheels[i]->get_suspension_force();
 
-        // Lateral force at wheel position to create yaw torque for steering
-        // Negate fy: tire outputs positive fy for rightward slip, we need force opposing it
-        Vector3 lateral = right * (-wheels[i]->get_fy());
-        Vector3 lat_at_wheel = Vector3(wheel_pos.x, 0, wheel_pos.z);
-        apply_force(lateral, lat_at_wheel);
+        // World-space drive/lateral forces
+        Vector3 wheel_force = forward * w_fx + right * w_fy;
+        total_force += wheel_force;
 
-        // Suspension at wheel position
-        apply_force(Vector3(0, wheels[i]->get_suspension_force(), 0), wheel_pos);
+        // Suspension force at wheel position (keeps car up)
+        Vector3 wheel_pos = wheels[i]->get_position();
+        apply_force(up * w_fz, wheel_pos);
+
+        // Yaw moment: M.z = -Fx * y + Fy * x (Speed Dreams: car.cpp:666-667)
+        double wx = wheel_pos.z;  // longitudinal distance from CG
+        double wy = wheel_pos.x;  // lateral distance from CG
+        double yaw = -w_fx * wy + w_fy * wx;
+        // Self-aligning torque resists steering
+        yaw += wheels[i]->get_align_torque();
+        total_torque += up * yaw;
     }
-    apply_central_force(total_longitudinal);
+
+    // Apply net drive force at center (no roll torque from drive forces)
+    apply_central_force(total_force);
+    // Apply yaw torque for steering response
+    apply_torque(total_torque);
 
     // 8. Aerodynamic drag
     double speed = velocity.length();
