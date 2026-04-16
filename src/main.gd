@@ -15,6 +15,9 @@ const PositionDisplayScene = preload("res://src/ui/position_display.gd")
 const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
 const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
 const DustScene = preload("res://src/vehicles/dust_particles.gd")
+const SkySetupScript = preload("res://src/tracks/sky_setup.gd")
+const CheckpointArrowScene = preload("res://src/ui/checkpoint_arrow.gd")
+const CollisionEffectScene = preload("res://src/vehicles/collision_effect.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -40,6 +43,12 @@ func _ready() -> void:
 			track.name = "Track"
 			add_child(track)
 			move_child(track, 0)
+
+	# Setup proper sky (replaces per-track Environment)
+	var sky_node := Node.new()
+	sky_node.set_script(SkySetupScript)
+	add_child(sky_node)
+	sky_node.setup_sky(self)
 
 	# Apply selected car config
 	if GameState.selected_car_config:
@@ -83,6 +92,14 @@ func _ready() -> void:
 	rearview.position = Vector2(800, 10)
 	minimap_layer.add_child(rearview)
 
+	# Checkpoint direction arrow (below rearview)
+	var arrow := Control.new()
+	arrow.set_script(CheckpointArrowScene)
+	arrow.vehicle_body = vehicle
+	arrow.checkpoint_system = checkpoint_system
+	arrow.position = Vector2(940, 115)
+	minimap_layer.add_child(arrow)
+
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
 	checkpoint_system.race_finished.connect(_on_race_finished)
@@ -97,6 +114,9 @@ func _ready() -> void:
 	var wind_snd := $WindSound
 	if wind_snd:
 		wind_snd.vehicle_body = vehicle
+	var col_snd := $CollisionSound
+	if col_snd:
+		col_snd.vehicle_body = vehicle
 
 	# Telemetry
 	var telemetry := $Telemetry as TelemetryOverlay
@@ -130,6 +150,12 @@ func _ready() -> void:
 	dust.set_script(DustScene)
 	dust.vehicle_body = vehicle
 	add_child(dust)
+
+	# Collision sparks
+	var col_fx := Node.new()
+	col_fx.set_script(CollisionEffectScene)
+	col_fx.vehicle_body = vehicle
+	add_child(col_fx)
 
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
