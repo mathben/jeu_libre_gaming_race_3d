@@ -1,0 +1,56 @@
+class_name VehicleController
+extends Node
+
+## Bridges player input to VehicleBody C++ physics.
+## Attach as child of VehicleBody node.
+
+@export var config: VehicleConfig
+
+var vehicle_body: VehicleBody
+
+func _ready() -> void:
+	vehicle_body = get_parent() as VehicleBody
+	if not vehicle_body:
+		push_error("VehicleController must be child of VehicleBody")
+		return
+	_apply_config()
+
+func _apply_config() -> void:
+	if not config or not vehicle_body:
+		return
+
+	vehicle_body.mass = config.mass
+	vehicle_body.engine_max_torque = config.engine_max_torque
+	vehicle_body.engine_max_rpm = config.engine_max_rpm
+	vehicle_body.gear_ratios = config.gear_ratios
+	vehicle_body.final_drive_ratio = config.final_drive_ratio
+	vehicle_body.max_brake_torque = config.max_brake_torque
+	vehicle_body.brake_bias = config.brake_bias
+	vehicle_body.drag_coefficient = config.drag_coefficient
+	vehicle_body.wheelbase = config.wheelbase
+	vehicle_body.cg_height = config.cg_height
+	vehicle_body.front_weight_ratio = config.front_weight_ratio
+
+	var tire := TireModel.new()
+	tire.stiffness_B = config.tire_B
+	tire.shape_C = config.tire_C
+	tire.peak_D = config.tire_D
+	tire.curvature_E = config.tire_E
+	vehicle_body.set_tire_model(tire)
+
+func _physics_process(_delta: float) -> void:
+	if not vehicle_body:
+		return
+
+	var throttle := Input.get_action_strength("throttle")
+	var brake := Input.get_action_strength("brake")
+	vehicle_body.set_throttle(throttle)
+	vehicle_body.set_brake(brake)
+
+	var steer_input := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
+	vehicle_body.set_steering(steer_input)
+
+	if Input.is_action_just_pressed("shift_up"):
+		vehicle_body.shift_up()
+	if Input.is_action_just_pressed("shift_down"):
+		vehicle_body.shift_down()
