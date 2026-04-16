@@ -46,14 +46,23 @@ func _apply_config() -> void:
 		vehicle_body.arb_front_K = config.arb_front
 		vehicle_body.arb_rear_K = config.arb_rear
 
-	# Apply body color
-	var body_mesh := vehicle_body.get_node_or_null("BodyMesh") as CSGBox3D
-	if body_mesh and config.body_color:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = config.body_color
-		mat.metallic = 0.6
-		mat.roughness = 0.3
-		body_mesh.material = mat
+	# Apply body color to all body parts
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = config.body_color
+	mat.metallic = 0.6
+	mat.roughness = 0.3
+	for part_name in ["BodyMesh", "Cabin", "Hood", "Spoiler", "SpoilerStandL", "SpoilerStandR"]:
+		var part := vehicle_body.get_node_or_null(part_name)
+		if part and part is CSGShape3D:
+			part.material = mat
+	# Cabin darker (windshield feel)
+	var cabin := vehicle_body.get_node_or_null("Cabin")
+	if cabin and cabin is CSGShape3D:
+		var cabin_mat := StandardMaterial3D.new()
+		cabin_mat.albedo_color = Color(0.1, 0.1, 0.15, 1)
+		cabin_mat.metallic = 0.3
+		cabin_mat.roughness = 0.1
+		cabin.material = cabin_mat
 
 func _physics_process(_delta: float) -> void:
 	if not vehicle_body:

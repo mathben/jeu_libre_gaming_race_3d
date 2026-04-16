@@ -20,8 +20,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("BoxShape3D_chassis")
 
 [node name="BodyMesh" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-size = Vector3(1.8, 0.5, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+size = Vector3(1.8, 0.35, 4.2)
+
+[node name="Cabin" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.3)
+size = Vector3(1.5, 0.35, 1.8)
+
+[node name="Hood" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 1.2)
+size = Vector3(1.6, 0.15, 1.5)
+
+[node name="Spoiler" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.9)
+size = Vector3(1.4, 0.04, 0.3)
+
+[node name="SpoilerStandL" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.45, -1.9)
+size = Vector3(0.06, 0.2, 0.06)
+
+[node name="SpoilerStandR" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.45, -1.9)
+size = Vector3(0.06, 0.2, 0.06)
 
 [node name="WheelFL" type="Wheel" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.775, -0.05, 1.3)

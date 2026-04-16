@@ -5,6 +5,8 @@ extends Node3D
 const CountdownScene = preload("res://src/ui/countdown.gd")
 const PauseMenuScene = preload("res://src/ui/pause_menu.gd")
 const RaceResultsScene = preload("res://src/ui/race_results.gd")
+const MinimapScene = preload("res://src/ui/minimap.gd")
+const SkidMarksScene = preload("res://src/vehicles/skid_marks.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -39,6 +41,15 @@ func _ready() -> void:
 
 	hud.setup(vehicle, checkpoint_system)
 
+	# Minimap
+	var minimap_layer := CanvasLayer.new()
+	add_child(minimap_layer)
+	var minimap := Control.new()
+	minimap.set_script(MinimapScene)
+	minimap.vehicle_body = vehicle
+	minimap.position = Vector2(20, 20)
+	minimap_layer.add_child(minimap)
+
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
 	checkpoint_system.race_finished.connect(_on_race_finished)
@@ -61,6 +72,12 @@ func _ready() -> void:
 	pause.set_script(PauseMenuScene)
 	pause.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pause)
+
+	# Skid marks
+	var skids := Node3D.new()
+	skids.set_script(SkidMarksScene)
+	skids.vehicle_body = vehicle
+	add_child(skids)
 
 	chase_cam.current = true
 	hood_cam.current = false
