@@ -119,6 +119,19 @@ void Wheel::update_physics(
     // Tire forces (Speed Dreams model)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
+    // Force relaxation (Speed Dreams: FLOAT_RELAXATION2, rate=50 → 50% smoothing)
+    double relax = 0.5;
+    double raw_fx = fx;
+    double raw_fy = fy;
+    fx = prev_fx + relax * (raw_fx - prev_fx);
+    fy = prev_fy + relax * (raw_fy - prev_fy);
+    prev_fx = raw_fx;
+    prev_fy = raw_fy;
+
+    // Rolling resistance (Speed Dreams: wheel.cpp:774)
+    double kRollRes = 0.015;
+    roll_res = vertical_load * kRollRes;
+
     // Wheel spin
     double net_torque = effective_throttle - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
@@ -132,6 +145,7 @@ void Wheel::update_physics(
 double Wheel::get_suspension_force() const { return susp.force; }
 double Wheel::get_fx() const { return fx; }
 double Wheel::get_fy() const { return fy; }
+double Wheel::get_roll_res() const { return roll_res; }
 bool Wheel::get_is_on_ground() const { return is_on_ground; }
 double Wheel::get_angular_velocity() const { return angular_velocity; }
 double Wheel::get_rpm() const { return std::abs(angular_velocity) * 60.0 / (2.0 * Math_PI); }
