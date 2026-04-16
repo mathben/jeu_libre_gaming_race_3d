@@ -282,8 +282,13 @@ void VehicleBody::update_engine(double dt) {
     double shift_up_rpm = engine_max_rpm * 0.85;
     double shift_down_rpm = engine_max_rpm * 0.30;
 
-    if (engine_rpm >= shift_up_rpm && current_gear < 6 && current_gear > 0) {
-        // Check next gear exists and has a ratio
+    int max_gear = gear_ratios.size() - 1;
+    // Skip trailing zero-ratio slots
+    while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) {
+        max_gear--;
+    }
+
+    if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
         if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
             current_gear++;
         }
@@ -298,7 +303,9 @@ void VehicleBody::set_brake(double val) { input_brake = std::clamp(val, 0.0, 1.0
 void VehicleBody::set_steering(double val) { input_steer = std::clamp(val, -1.0, 1.0); }
 
 void VehicleBody::shift_up() {
-    if (current_gear < 6) current_gear++;
+    int max_gear = gear_ratios.size() - 1;
+    while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
+    if (current_gear < max_gear) current_gear++;
 }
 
 void VehicleBody::shift_down() {
