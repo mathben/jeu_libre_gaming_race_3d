@@ -126,6 +126,7 @@ void VehicleBody::_physics_process(double delta) {
     }
 
     // 7. Apply wheel forces to body
+    Vector3 total_longitudinal = Vector3();
     for (int i = 0; i < 4; i++) {
         if (!wheels[i] || !wheels[i]->get_is_on_ground()) continue;
 
@@ -140,9 +141,18 @@ void VehicleBody::_physics_process(double delta) {
             right = right.rotated(Vector3(0, 1, 0), wheel_steer);
         }
 
-        Vector3 force = forward * wheels[i]->get_fx() + right * wheels[i]->get_fy();
-        apply_force(force, wheel_pos);
+        // Longitudinal (drive) force at center to prevent roll
+        total_longitudinal += forward * wheels[i]->get_fx();
+
+        // Lateral force at wheel position to create yaw torque for steering
+        Vector3 lateral = right * wheels[i]->get_fy();
+        Vector3 lat_at_wheel = Vector3(wheel_pos.x, 0, wheel_pos.z);
+        apply_force(lateral, lat_at_wheel);
+
+        // Suspension at wheel position
+        apply_force(Vector3(0, wheels[i]->get_suspension_force(), 0), wheel_pos);
     }
+    apply_central_force(total_longitudinal);
 
     // 8. Aerodynamic drag
     double speed = velocity.length();
@@ -151,6 +161,19 @@ void VehicleBody::_physics_process(double delta) {
     if (speed > 0.1) {
         apply_central_force(-velocity.normalized() * drag_force);
     }
+
+    // 9. Anti-roll: dampen roll and pitch angular velocity
+    Vector3 angular_vel = get_angular_velocity();
+    double roll_damp = 50.0;
+    double pitch_damp = 20.0;
+    Vector3 local_angular = t.basis.xform_inv(angular_vel);
+    // Dampen roll (x) and pitch (z), keep yaw (y) free for steering
+    Vector3 anti_roll_torque = t.basis.xform(Vector3(
+        -local_angular.x * roll_damp,
+        0.0,
+        -local_angular.z * pitch_damp
+    ));
+    apply_torque(anti_roll_torque);
 }
 
 double VehicleBody::engine_torque_at_rpm(double rpm) const {

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="VehicleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/vehicle_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Strada RS"
+category = "Berline Sport"
+horsepower = 220
+tire_type = "Sport"
+max_steer_angle = 0.55
+engine_max_torque = 320.0
+engine_max_rpm = 7000.0
+gear_ratios = PackedFloat64Array(-3.3, 3.4, 2.3, 1.7, 1.2, 0.9, 0.72, 0.0)
+final_drive_ratio = 3.6
+mass = 1350.0
+wheelbase = 2.7
+front_track = 1.52
+rear_track = 1.52
+cg_height = 0.35
+front_weight_ratio = 0.50
+max_brake_torque = 2500.0
+brake_bias = 0.60
+drag_coefficient = 0.33
+frontal_area = 2.1
+downforce_coefficient = 0.15
+tire_B = 11.0
+tire_C = 1.9
+tire_D = 1.6
+tire_E = -0.97
+suspension_rest_length = 0.35
+suspension_stiffness = 45000.0
+suspension_damping = 4500.0
+wheel_radius = 0.32

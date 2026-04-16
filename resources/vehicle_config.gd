@@ -3,6 +3,13 @@ extends Resource
 
 ## Vehicle configuration data. Each car is defined by one of these resources.
 
+# Display
+@export var display_name: String = "Car"
+@export var category: String = "Standard"
+@export var horsepower: int = 200
+@export var tire_type: String = "Sport"
+@export var max_steer_angle: float = 0.55
+
 # Engine
 @export var engine_max_torque: float = 350.0
 @export var engine_max_rpm: float = 7000.0

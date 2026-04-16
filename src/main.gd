@@ -11,6 +11,13 @@ extends Node3D
 var _use_chase_cam: bool = true
 
 func _ready() -> void:
+	# Apply selected car config if available
+	if GameState.selected_car_config:
+		var controller := vehicle.get_node("Controller") as VehicleController
+		if controller:
+			controller.config = GameState.selected_car_config
+			controller._apply_config()
+
 	hud.setup(vehicle, checkpoint_system)
 	chase_cam.current = true
 	hood_cam.current = false

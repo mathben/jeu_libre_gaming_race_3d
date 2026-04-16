@@ -25,11 +25,13 @@ private:
     bool is_on_ground = false;
     double ground_friction = 1.0;
     Ref<TireModel> tire_model;
+    RayCast3D* raycast = nullptr;
 
 public:
     Wheel();
     ~Wheel();
 
+    void _ready() override;
     void update_physics(
         double dt,
         double throttle_torque,

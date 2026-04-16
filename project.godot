@@ -15,6 +15,10 @@ config/description="Open-source 3D racing simulation game"
 run/main_scene="res://src/ui/main_menu.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
+[autoload]
+
+GameState="*res://src/game_state.gd"
+
 [display]
 
 window/size/viewport_width=1920

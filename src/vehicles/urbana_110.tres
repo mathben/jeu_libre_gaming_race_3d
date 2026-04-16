@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="VehicleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/vehicle_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Urbana 110"
+category = "Citadine"
+horsepower = 90
+tire_type = "Confort"
+max_steer_angle = 0.65
+engine_max_torque = 140.0
+engine_max_rpm = 6000.0
+gear_ratios = PackedFloat64Array(-3.5, 3.6, 2.3, 1.6, 1.2, 0.95, 0.0, 0.0)
+final_drive_ratio = 4.0
+mass = 980.0
+wheelbase = 2.4
+front_track = 1.45
+rear_track = 1.45
+cg_height = 0.35
+front_weight_ratio = 0.55
+max_brake_torque = 1800.0
+brake_bias = 0.65
+drag_coefficient = 0.32
+frontal_area = 2.0
+downforce_coefficient = 0.05
+tire_B = 10.0
+tire_C = 1.9
+tire_D = 1.2
+tire_E = -0.97
+suspension_rest_length = 0.35
+suspension_stiffness = 35000.0
+suspension_damping = 3500.0
+wheel_radius = 0.30

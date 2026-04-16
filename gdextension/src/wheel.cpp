@@ -7,6 +7,14 @@ using namespace godot;
 Wheel::Wheel() {}
 Wheel::~Wheel() {}
 
+void Wheel::_ready() {
+    // Create a downward raycast to detect ground contact
+    raycast = memnew(RayCast3D);
+    raycast->set_target_position(Vector3(0, -(suspension_rest_length + wheel_radius), 0));
+    raycast->set_enabled(true);
+    add_child(raycast);
+}
+
 void Wheel::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_suspension_force"), &Wheel::get_suspension_force);
     ClassDB::bind_method(D_METHOD("get_fx"), &Wheel::get_fx);
@@ -36,10 +44,35 @@ void Wheel::update_physics(
     double dt, double throttle_torque, double brake_torque,
     Vector3 body_velocity, double vertical_load_hint
 ) {
-    if (!tire_model.is_valid()) {
+    if (!tire_model.is_valid() || !raycast) {
         return;
     }
 
+    // Ground detection via raycast
+    is_on_ground = raycast->is_colliding();
+    if (!is_on_ground) {
+        fx = 0.0;
+        fy = 0.0;
+        suspension_force = 0.0;
+        return;
+    }
+
+    // Suspension: spring-damper from raycast hit distance
+    Vector3 collision_point = raycast->get_collision_point();
+    double ground_dist = get_global_position().y - collision_point.y - wheel_radius;
+    double new_length = std::clamp(ground_dist, 0.0, suspension_rest_length);
+    double compression = suspension_rest_length - new_length;
+    double susp_velocity = (new_length - suspension_current_length) / dt;
+    suspension_current_length = new_length;
+
+    double spring = suspension_stiffness * compression;
+    double damper = -suspension_damping * susp_velocity;
+    suspension_force = std::max(0.0, spring + damper);
+
+    // Use suspension force as vertical load for tire model
+    double vertical_load = suspension_force;
+
+    // Wheel directions (accounting for steer)
     Transform3D wheel_transform = get_global_transform();
     Vector3 forward = -wheel_transform.basis.get_column(2);
     Vector3 right = wheel_transform.basis.get_column(0);
@@ -49,27 +82,42 @@ void Wheel::update_physics(
         right = right.rotated(Vector3(0, 1, 0), steer_angle);
     }
 
+    // Longitudinal slip
     double wheel_speed = angular_velocity * wheel_radius;
     double vx = body_velocity.dot(forward);
     double slip_ratio = 0.0;
-    if (std::abs(vx) > 0.5 || std::abs(wheel_speed) > 0.5) {
-        slip_ratio = (wheel_speed - vx) / std::max(std::abs(vx), std::abs(wheel_speed));
+    double min_speed = 0.1;
+    if (std::abs(vx) > min_speed || std::abs(wheel_speed) > min_speed) {
+        double denom = std::max(std::abs(vx), std::abs(wheel_speed));
+        slip_ratio = (wheel_speed - vx) / denom;
     }
     slip_ratio = std::clamp(slip_ratio, -1.0, 1.0);
 
+    // Lateral slip
     double vy = body_velocity.dot(right);
     double slip_angle = 0.0;
-    if (std::abs(vx) > 1.0) {
+    if (std::abs(vx) > 0.5) {
         slip_angle = atan2(vy, std::abs(vx));
     }
 
+    // Simple traction control: limit slip_ratio to keep tire near peak grip
+    double max_slip = 0.15;
+    double effective_throttle = throttle_torque;
+    if (std::abs(slip_ratio) > max_slip && throttle_torque > 0.0) {
+        // Reduce throttle proportionally to excess slip
+        double slip_excess = (std::abs(slip_ratio) - max_slip) / (1.0 - max_slip);
+        effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.9));
+    }
+
+    // Tire forces from Pacejka
     tire_model->calculate_combined_forces(
         slip_ratio, slip_angle,
-        vertical_load_hint, ground_friction,
+        vertical_load, ground_friction,
         fx, fy
     );
 
-    double net_torque = throttle_torque - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;
+    // Wheel spin
+    double net_torque = effective_throttle - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
     angular_velocity += (net_torque / wheel_inertia) * dt;
 
