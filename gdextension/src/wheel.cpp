@@ -82,39 +82,36 @@ void Wheel::update_physics(
         right = right.rotated(Vector3(0, 1, 0), steer_angle);
     }
 
-    // Longitudinal slip
+    // Compute slip components (Speed Dreams convention)
+    double sx = 0.0;
+    double sy = 0.0;
+
     double wheel_speed = angular_velocity * wheel_radius;
     double vx = body_velocity.dot(forward);
-    double slip_ratio = 0.0;
-    double min_speed = 0.1;
-    if (std::abs(vx) > min_speed || std::abs(wheel_speed) > min_speed) {
+    if (std::abs(vx) > 0.5 || std::abs(wheel_speed) > 0.5) {
         double denom = std::max(std::abs(vx), std::abs(wheel_speed));
-        slip_ratio = (wheel_speed - vx) / denom;
+        sx = (wheel_speed - vx) / denom;
     }
-    slip_ratio = std::clamp(slip_ratio, -1.0, 1.0);
+    sx = std::clamp(sx, -1.0, 1.0);
 
-    // Lateral slip
     double vy = body_velocity.dot(right);
-    double slip_angle = 0.0;
     if (std::abs(vx) > 0.5) {
-        slip_angle = atan2(vy, std::abs(vx));
+        sy = sin(atan2(vy, std::abs(vx)));
+    } else if (std::abs(vy) > 0.1) {
+        sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Simple traction control: limit slip_ratio to keep tire near peak grip
+    // Simple traction control: limit sx to keep tire near peak grip
     double max_slip = 0.15;
     double effective_throttle = throttle_torque;
-    if (std::abs(slip_ratio) > max_slip && throttle_torque > 0.0) {
+    if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
         // Reduce throttle proportionally to excess slip
-        double slip_excess = (std::abs(slip_ratio) - max_slip) / (1.0 - max_slip);
+        double slip_excess = (std::abs(sx) - max_slip) / (1.0 - max_slip);
         effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.9));
     }
 
-    // Tire forces from Pacejka
-    tire_model->calculate_combined_forces(
-        slip_ratio, slip_angle,
-        vertical_load, ground_friction,
-        fx, fy
-    );
+    // Tire forces (Speed Dreams model)
+    tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
     // Wheel spin
     double net_torque = effective_throttle - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;

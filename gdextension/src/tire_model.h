@@ -9,38 +9,34 @@ class TireModel : public RefCounted {
     GDCLASS(TireModel, RefCounted);
 
 private:
-    double B = 10.0;
-    double C = 1.9;
-    double D = 1.0;
-    double E = -0.97;
+    double mfB = 10.0;
+    double mfC = 1.9;
+    double mfE = -0.97;
+    double mu = 1.0;
+    double lf_min = 0.8;
+    double lf_max = 1.1;
+    double lf_k = -3.0;
+    double op_load = 4000.0;
 
 public:
     TireModel();
     ~TireModel();
 
-    double calculate_force(double slip, double vertical_load, double friction_coeff) const;
+    void calculate_forces(double sx, double sy, double Fz, double surface_friction, double &out_fx, double &out_fy) const;
+    double magic_formula(double slip) const;
+    double load_sensitivity(double Fz) const;
 
-    void calculate_combined_forces(
-        double slip_ratio,
-        double slip_angle,
-        double vertical_load,
-        double friction_coeff,
-        double &out_fx,
-        double &out_fy
-    ) const;
-
-    void set_B(double val);
-    double get_B() const;
-    void set_C(double val);
-    double get_C() const;
-    void set_D(double val);
-    double get_D() const;
-    void set_E(double val);
-    double get_E() const;
+    void set_mfB(double val); double get_mfB() const;
+    void set_mfC(double val); double get_mfC() const;
+    void set_mfE(double val); double get_mfE() const;
+    void set_mu(double val); double get_mu() const;
+    void set_lf_min(double val); double get_lf_min() const;
+    void set_lf_max(double val); double get_lf_max() const;
+    void set_lf_k(double val); double get_lf_k() const;
+    void set_op_load(double val); double get_op_load() const;
 
 protected:
     static void _bind_methods();
-    double magic_formula(double slip, double peak_force) const;
 };
 
 }

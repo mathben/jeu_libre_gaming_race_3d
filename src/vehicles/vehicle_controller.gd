@@ -32,10 +32,14 @@ func _apply_config() -> void:
 	vehicle_body.front_weight_ratio = config.front_weight_ratio
 
 	var tire := TireModel.new()
-	tire.stiffness_B = config.tire_B
-	tire.shape_C = config.tire_C
-	tire.peak_D = config.tire_D
-	tire.curvature_E = config.tire_E
+	tire.mf_B = config.tire_B
+	tire.mf_C = config.tire_C
+	tire.mf_E = config.tire_E
+	tire.mu = config.tire_D
+	tire.lf_min = 0.8
+	tire.lf_max = 1.1
+	tire.lf_k = -3.0
+	tire.op_load = config.mass * 9.81 / 4.0
 	vehicle_body.set_tire_model(tire)
 
 func _physics_process(_delta: float) -> void:
