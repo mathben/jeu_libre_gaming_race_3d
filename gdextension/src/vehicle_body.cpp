@@ -40,6 +40,19 @@ void VehicleBody::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_final_drive_ratio"), &VehicleBody::get_final_drive_ratio);
     ClassDB::bind_method(D_METHOD("set_tire_model", "model"), &VehicleBody::set_tire_model);
 
+    ClassDB::bind_method(D_METHOD("set_max_brake_torque", "val"), &VehicleBody::set_max_brake_torque);
+    ClassDB::bind_method(D_METHOD("get_max_brake_torque"), &VehicleBody::get_max_brake_torque);
+    ClassDB::bind_method(D_METHOD("set_brake_bias", "val"), &VehicleBody::set_brake_bias);
+    ClassDB::bind_method(D_METHOD("get_brake_bias"), &VehicleBody::get_brake_bias);
+    ClassDB::bind_method(D_METHOD("set_drag_coefficient", "val"), &VehicleBody::set_drag_coefficient);
+    ClassDB::bind_method(D_METHOD("get_drag_coefficient"), &VehicleBody::get_drag_coefficient);
+    ClassDB::bind_method(D_METHOD("set_wheelbase", "val"), &VehicleBody::set_wheelbase);
+    ClassDB::bind_method(D_METHOD("get_wheelbase"), &VehicleBody::get_wheelbase);
+    ClassDB::bind_method(D_METHOD("set_cg_height", "val"), &VehicleBody::set_cg_height);
+    ClassDB::bind_method(D_METHOD("get_cg_height"), &VehicleBody::get_cg_height);
+    ClassDB::bind_method(D_METHOD("set_front_weight_ratio", "val"), &VehicleBody::set_front_weight_ratio);
+    ClassDB::bind_method(D_METHOD("get_front_weight_ratio"), &VehicleBody::get_front_weight_ratio);
+
     ADD_GROUP("Engine", "engine_");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "engine_max_torque"), "set_engine_max_torque", "get_engine_max_torque");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "engine_max_rpm"), "set_engine_max_rpm", "get_engine_max_rpm");
@@ -47,6 +60,9 @@ void VehicleBody::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "final_drive_ratio"), "set_final_drive_ratio", "get_final_drive_ratio");
 
     ADD_GROUP("Chassis", "");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "wheelbase"), "set_wheelbase", "get_wheelbase");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "cg_height"), "set_cg_height", "get_cg_height");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "front_weight_ratio"), "set_front_weight_ratio", "get_front_weight_ratio");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "max_brake_torque"), "set_max_brake_torque", "get_max_brake_torque");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "brake_bias"), "set_brake_bias", "get_brake_bias");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "drag_coefficient"), "set_drag_coefficient", "get_drag_coefficient");

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://race_scene"]
+[gd_scene load_steps=7 format=3 uid="uid://race_scene"]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/tracks/test_track.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="4"]
 [ext_resource type="Script" path="res://src/camera/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://src/camera/hood_camera.gd" id="6"]
+[ext_resource type="Script" path="res://src/tracks/checkpoint_system.gd" id="7"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -16,7 +17,7 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10)
 
 [node name="CheckpointSystem" type="Node" parent="VehicleBody"]
-script = preload("res://src/tracks/checkpoint_system.gd")
+script = ExtResource("7")
 total_checkpoints = 4
 
 [node name="HUD" parent="." instance=ExtResource("4")]

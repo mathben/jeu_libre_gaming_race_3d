@@ -5,9 +5,9 @@ compatibility_minimum = "4.4"
 
 [libraries]
 
-linux.debug.x86_64 = "res://gdextension/bin/libvehicle_physics.linux.template_debug.so"
-linux.release.x86_64 = "res://gdextension/bin/libvehicle_physics.linux.template_release.so"
-windows.debug.x86_64 = "res://gdextension/bin/libvehicle_physics.windows.template_debug.dll"
-windows.release.x86_64 = "res://gdextension/bin/libvehicle_physics.windows.template_release.dll"
-macos.debug = "res://gdextension/bin/libvehicle_physics.macos.template_debug.dylib"
-macos.release = "res://gdextension/bin/libvehicle_physics.macos.template_release.dylib"
+linux.debug.x86_64 = "res://gdextension/bin/libvehicle_physics.linux.template_debug"
+linux.release.x86_64 = "res://gdextension/bin/libvehicle_physics.linux.template_release"
+windows.debug.x86_64 = "res://gdextension/bin/libvehicle_physics.windows.template_debug"
+windows.release.x86_64 = "res://gdextension/bin/libvehicle_physics.windows.template_release"
+macos.debug = "res://gdextension/bin/libvehicle_physics.macos.template_debug"
+macos.release = "res://gdextension/bin/libvehicle_physics.macos.template_release"
