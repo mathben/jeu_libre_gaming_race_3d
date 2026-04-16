@@ -55,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 	vehicle_body.set_throttle(throttle)
 	vehicle_body.set_brake(brake)
 
-	var steer_input := Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
+	var steer_input := Input.get_action_strength("steer_right") - Input.get_action_strength("steer_left")
 	# Scale steering by car's max_steer_angle relative to the default (0.55 rad)
 	var steer_scale := config.max_steer_angle / 0.55 if config else 1.0
 	vehicle_body.set_steering(steer_input * steer_scale)
