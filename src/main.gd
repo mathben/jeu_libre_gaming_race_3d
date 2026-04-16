@@ -10,6 +10,7 @@ const SkidMarksScene = preload("res://src/vehicles/skid_marks.gd")
 const AISpawnerScript = preload("res://src/ai/ai_spawner.gd")
 const SpeedometerScene = preload("res://src/ui/speedometer.gd")
 const RearviewScene = preload("res://src/ui/rearview_mirror.gd")
+const LeaderboardScene = preload("res://src/ui/leaderboard.gd")
 const PositionDisplayScene = preload("res://src/ui/position_display.gd")
 const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
 const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
@@ -89,6 +90,9 @@ func _ready() -> void:
 	var tire_snd := $TireScreech
 	if tire_snd:
 		tire_snd.vehicle_body = vehicle
+	var wind_snd := $WindSound
+	if wind_snd:
+		wind_snd.vehicle_body = vehicle
 
 	# Telemetry
 	var telemetry := $Telemetry as TelemetryOverlay
@@ -132,6 +136,14 @@ func _ready() -> void:
 	# Register cars for position display
 	pos_display.register_cars(all_cars)
 
+	# Leaderboard (right side)
+	var lb := Control.new()
+	lb.set_script(LeaderboardScene)
+	lb.player_body = vehicle
+	lb.position = Vector2(1550, 100)
+	minimap_layer.add_child(lb)
+	lb.register_cars(all_cars)
+
 	chase_cam.current = true
 	hood_cam.current = false
 
@@ -155,7 +167,36 @@ func _on_go() -> void:
 
 func _on_lap_completed(lap_number: int, lap_time: float) -> void:
 	_lap_times.append(lap_time)
+	var was_best: bool = GameState.get_track_record(GameState.selected_track) < 0 or lap_time < GameState.get_track_record(GameState.selected_track)
 	GameState.save_lap_record(GameState.selected_track, lap_time)
+	if was_best and lap_number > 1:
+		_show_notification("MEILLEUR TOUR!", Color.GREEN)
+	elif lap_number > 0:
+		var mins: int = int(lap_time) / 60
+		var secs: float = fmod(lap_time, 60.0)
+		_show_notification("Tour %d: %d:%06.3f" % [lap_number, mins, secs], Color.WHITE)
+
+func _show_notification(text: String, color: Color) -> void:
+	var notif := Label.new()
+	notif.text = text
+	notif.add_theme_font_size_override("font_size", 36)
+	notif.add_theme_color_override("font_color", color)
+	notif.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	notif.add_theme_constant_override("shadow_offset_x", 2)
+	notif.add_theme_constant_override("shadow_offset_y", 2)
+	notif.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notif.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	notif.position.y = 80
+
+	var layer := CanvasLayer.new()
+	layer.add_child(notif)
+	add_child(layer)
+
+	# Fade out after 2 seconds
+	var tween := create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_property(notif, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(layer.queue_free)
 
 func _on_race_finished(total_time: float) -> void:
 	GameState.race_active = false
