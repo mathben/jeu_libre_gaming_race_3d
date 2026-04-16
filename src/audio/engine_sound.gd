@@ -43,7 +43,7 @@ func _ready() -> void:
 	autoplay = true
 
 func _process(_delta: float) -> void:
-	if not vehicle_body:
+	if not vehicle_body or not vehicle_body.is_inside_tree():
 		return
 
 	var rpm: float = vehicle_body.get_engine_rpm()

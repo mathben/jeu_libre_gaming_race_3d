@@ -12,7 +12,7 @@ func _ready() -> void:
 	_target = get_node_or_null(target_path)
 
 func _physics_process(_delta: float) -> void:
-	if not _target:
+	if not _target or not _target.is_inside_tree():
 		return
 
 	var t := _target.global_transform

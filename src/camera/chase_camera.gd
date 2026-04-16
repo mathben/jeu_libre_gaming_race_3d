@@ -17,7 +17,7 @@ var _orbit_target: float = 0.0
 
 func _ready() -> void:
 	_target = get_node_or_null(target_path)
-	if _target:
+	if _target and _target.is_inside_tree():
 		_current_offset = Vector3(0, height, distance)
 		global_position = _target.global_position + _current_offset
 		look_at(_target.global_position)
@@ -30,7 +30,7 @@ func _input(event: InputEvent) -> void:
 			_orbit_target = 0.0  # reset to behind
 
 func _physics_process(delta: float) -> void:
-	if not _target:
+	if not _target or not _target.is_inside_tree():
 		return
 
 	# Smooth orbit angle

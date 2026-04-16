@@ -56,7 +56,7 @@ func _input(event: InputEvent) -> void:
 		_root.visible = _visible
 
 func _physics_process(delta: float) -> void:
-	if not vehicle_body:
+	if not vehicle_body or not vehicle_body.is_inside_tree():
 		return
 
 	var speed: float = vehicle_body.get_speed_kmh()
