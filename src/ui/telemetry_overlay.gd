@@ -22,18 +22,18 @@ func _ready() -> void:
 	add_child(_root)
 
 	_label = Label.new()
-	_label.position = Vector2(10, 10)
+	_label.position = Vector2(1500, 300)
 	_label.add_theme_font_size_override("font_size", 13)
 	_label.add_theme_color_override("font_color", Color.GREEN)
 	_root.add_child(_label)
 
 	_graph = SpeedGraph.new()
-	_graph.position = Vector2(10, 280)
+	_graph.position = Vector2(1500, 550)
 	_graph.size = Vector2(400, 200)
 	_root.add_child(_graph)
 
 	var controls := Label.new()
-	controls.position = Vector2(10, 490)
+	controls.position = Vector2(1500, 760)
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.add_theme_color_override("font_color", Color(0.7, 0.7, 0.8))
 	controls.text = "--- CONTROLS ---\n"
