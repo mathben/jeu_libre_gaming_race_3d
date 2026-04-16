@@ -5,8 +5,9 @@ func _ready() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.05, 0.1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.z_index = -1
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
+	move_child(bg, 0)  # behind everything
 
 	%PlayButton.pressed.connect(_on_play)
 	%QuitButton.pressed.connect(_on_quit)
