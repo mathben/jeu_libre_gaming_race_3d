@@ -1,0 +1,229 @@
+#include "vehicle_body.h"
+#include <cmath>
+#include <algorithm>
+
+using namespace godot;
+
+VehicleBody::VehicleBody() {
+    // Default gear ratios: 6-speed + reverse
+    gear_ratios.resize(8);
+    gear_ratios[0] = -3.2;  // reverse
+    gear_ratios[1] = 3.4;   // 1st
+    gear_ratios[2] = 2.5;   // 2nd
+    gear_ratios[3] = 1.8;   // 3rd
+    gear_ratios[4] = 1.3;   // 4th
+    gear_ratios[5] = 1.0;   // 5th
+    gear_ratios[6] = 0.75;  // 6th
+    gear_ratios[7] = 0.0;   // neutral (unused)
+}
+
+VehicleBody::~VehicleBody() {}
+
+void VehicleBody::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("set_throttle", "val"), &VehicleBody::set_throttle);
+    ClassDB::bind_method(D_METHOD("set_brake", "val"), &VehicleBody::set_brake);
+    ClassDB::bind_method(D_METHOD("set_steering", "val"), &VehicleBody::set_steering);
+    ClassDB::bind_method(D_METHOD("shift_up"), &VehicleBody::shift_up);
+    ClassDB::bind_method(D_METHOD("shift_down"), &VehicleBody::shift_down);
+
+    ClassDB::bind_method(D_METHOD("get_speed_kmh"), &VehicleBody::get_speed_kmh);
+    ClassDB::bind_method(D_METHOD("get_engine_rpm"), &VehicleBody::get_engine_rpm);
+    ClassDB::bind_method(D_METHOD("get_current_gear"), &VehicleBody::get_current_gear);
+
+    ClassDB::bind_method(D_METHOD("set_gear_ratios", "ratios"), &VehicleBody::set_gear_ratios);
+    ClassDB::bind_method(D_METHOD("get_gear_ratios"), &VehicleBody::get_gear_ratios);
+    ClassDB::bind_method(D_METHOD("set_engine_max_torque", "val"), &VehicleBody::set_engine_max_torque);
+    ClassDB::bind_method(D_METHOD("get_engine_max_torque"), &VehicleBody::get_engine_max_torque);
+    ClassDB::bind_method(D_METHOD("set_engine_max_rpm", "val"), &VehicleBody::set_engine_max_rpm);
+    ClassDB::bind_method(D_METHOD("get_engine_max_rpm"), &VehicleBody::get_engine_max_rpm);
+    ClassDB::bind_method(D_METHOD("set_final_drive_ratio", "val"), &VehicleBody::set_final_drive_ratio);
+    ClassDB::bind_method(D_METHOD("get_final_drive_ratio"), &VehicleBody::get_final_drive_ratio);
+    ClassDB::bind_method(D_METHOD("set_tire_model", "model"), &VehicleBody::set_tire_model);
+
+    ADD_GROUP("Engine", "engine_");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "engine_max_torque"), "set_engine_max_torque", "get_engine_max_torque");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "engine_max_rpm"), "set_engine_max_rpm", "get_engine_max_rpm");
+    ADD_PROPERTY(PropertyInfo(Variant::PACKED_FLOAT64_ARRAY, "gear_ratios"), "set_gear_ratios", "get_gear_ratios");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "final_drive_ratio"), "set_final_drive_ratio", "get_final_drive_ratio");
+
+    ADD_GROUP("Chassis", "");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "max_brake_torque"), "set_max_brake_torque", "get_max_brake_torque");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "brake_bias"), "set_brake_bias", "get_brake_bias");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "drag_coefficient"), "set_drag_coefficient", "get_drag_coefficient");
+}
+
+void VehicleBody::_ready() {
+    // Find wheel children by name convention
+    wheels[0] = Object::cast_to<Wheel>(find_child("WheelFL"));
+    wheels[1] = Object::cast_to<Wheel>(find_child("WheelFR"));
+    wheels[2] = Object::cast_to<Wheel>(find_child("WheelRL"));
+    wheels[3] = Object::cast_to<Wheel>(find_child("WheelRR"));
+
+    if (tire_model.is_valid()) {
+        for (int i = 0; i < 4; i++) {
+            if (wheels[i]) {
+                wheels[i]->set_tire_model(tire_model);
+            }
+        }
+    }
+}
+
+void VehicleBody::_physics_process(double delta) {
+    // 1. Weight distribution
+    double loads[4];
+    update_weight_distribution(loads);
+
+    // 2. Engine
+    update_engine(delta);
+
+    // 3. Drive torque distribution (RWD for now)
+    double gear = gear_ratios[current_gear];
+    double drive_torque = engine_torque_at_rpm(engine_rpm) * input_throttle * gear * final_drive_ratio;
+    double torque_per_wheel = drive_torque * 0.5; // open diff: 50/50
+
+    // 4. Brake torque
+    double front_brake = max_brake_torque * input_brake * brake_bias * 0.5;
+    double rear_brake = max_brake_torque * input_brake * (1.0 - brake_bias) * 0.5;
+
+    // 5. Steering
+    double max_steer_angle = 0.55; // ~31 degrees
+    double steer_rad = input_steer * max_steer_angle;
+
+    // 6. Update each wheel
+    Vector3 velocity = get_linear_velocity();
+    Transform3D t = get_global_transform();
+    Vector3 local_velocity = t.basis.xform_inv(velocity);
+
+    for (int i = 0; i < 4; i++) {
+        if (!wheels[i]) continue;
+
+        // Steering: front wheels only
+        if (i < 2) {
+            wheels[i]->set_steer_angle(steer_rad);
+        }
+
+        // Drive: rear wheels only (RWD)
+        double throttle_t = (i >= 2) ? torque_per_wheel : 0.0;
+        double brake_t = (i < 2) ? front_brake : rear_brake;
+
+        wheels[i]->update_physics(delta, throttle_t, brake_t, velocity, loads[i]);
+    }
+
+    // 7. Apply wheel forces to body
+    for (int i = 0; i < 4; i++) {
+        if (!wheels[i] || !wheels[i]->get_is_on_ground()) continue;
+
+        Vector3 wheel_pos = wheels[i]->get_position();
+        double wheel_steer = (i < 2) ? steer_rad : 0.0;
+
+        Vector3 forward = -t.basis.get_column(2);
+        Vector3 right = t.basis.get_column(0);
+
+        if (std::abs(wheel_steer) > 0.001) {
+            forward = forward.rotated(Vector3(0, 1, 0), wheel_steer);
+            right = right.rotated(Vector3(0, 1, 0), wheel_steer);
+        }
+
+        Vector3 force = forward * wheels[i]->get_fx() + right * wheels[i]->get_fy();
+        apply_force(force, wheel_pos);
+    }
+
+    // 8. Aerodynamic drag
+    double speed = velocity.length();
+    double air_density = 1.225;
+    double drag_force = 0.5 * air_density * drag_coefficient * frontal_area * speed * speed;
+    if (speed > 0.1) {
+        apply_central_force(-velocity.normalized() * drag_force);
+    }
+}
+
+double VehicleBody::engine_torque_at_rpm(double rpm) const {
+    double peak_rpm = engine_max_rpm * 0.6;
+    double normalized = (rpm - peak_rpm) / peak_rpm;
+    return engine_max_torque * (1.0 - normalized * normalized * 0.4);
+}
+
+void VehicleBody::update_weight_distribution(double *loads) const {
+    double total_weight = get_mass() * 9.81;
+    Vector3 velocity = get_linear_velocity();
+    Transform3D t = get_global_transform();
+    Vector3 local_vel = t.basis.xform_inv(velocity);
+
+    // Estimate accelerations from velocity change (simplified)
+    double accel_long = 0.0; // Would need previous velocity for proper calc
+    double accel_lat = 0.0;
+
+    double long_transfer = (get_mass() * accel_long * cg_height) / wheelbase;
+    double lat_transfer = (get_mass() * accel_lat * cg_height) / front_track;
+
+    double front_total = total_weight * front_weight_ratio - long_transfer;
+    double rear_total = total_weight * (1.0 - front_weight_ratio) + long_transfer;
+
+    loads[0] = front_total * 0.5 - lat_transfer * front_weight_ratio;
+    loads[1] = front_total * 0.5 + lat_transfer * front_weight_ratio;
+    loads[2] = rear_total * 0.5 - lat_transfer * (1.0 - front_weight_ratio);
+    loads[3] = rear_total * 0.5 + lat_transfer * (1.0 - front_weight_ratio);
+}
+
+void VehicleBody::update_engine(double dt) {
+    // Calculate RPM from rear wheel speed
+    double avg_wheel_rpm = 0.0;
+    int count = 0;
+    for (int i = 2; i < 4; i++) {
+        if (wheels[i]) {
+            avg_wheel_rpm += wheels[i]->get_rpm();
+            count++;
+        }
+    }
+    if (count > 0) avg_wheel_rpm /= count;
+
+    double gear = std::abs(gear_ratios[current_gear]);
+    if (gear > 0.001) {
+        engine_rpm = avg_wheel_rpm * gear * final_drive_ratio;
+    }
+    engine_rpm = std::clamp(engine_rpm, engine_idle_rpm, engine_max_rpm);
+}
+
+// Input setters
+void VehicleBody::set_throttle(double val) { input_throttle = std::clamp(val, 0.0, 1.0); }
+void VehicleBody::set_brake(double val) { input_brake = std::clamp(val, 0.0, 1.0); }
+void VehicleBody::set_steering(double val) { input_steer = std::clamp(val, -1.0, 1.0); }
+
+void VehicleBody::shift_up() {
+    if (current_gear < 6) current_gear++;
+}
+
+void VehicleBody::shift_down() {
+    if (current_gear > 0) current_gear--;
+}
+
+// Telemetry
+double VehicleBody::get_speed_kmh() const {
+    return get_linear_velocity().length() * 3.6;
+}
+
+double VehicleBody::get_engine_rpm() const { return engine_rpm; }
+int VehicleBody::get_current_gear() const { return current_gear; }
+
+// Config setters
+void VehicleBody::set_gear_ratios(const PackedFloat64Array &ratios) { gear_ratios = ratios; }
+PackedFloat64Array VehicleBody::get_gear_ratios() const { return gear_ratios; }
+void VehicleBody::set_engine_max_torque(double val) { engine_max_torque = val; }
+double VehicleBody::get_engine_max_torque() const { return engine_max_torque; }
+void VehicleBody::set_engine_max_rpm(double val) { engine_max_rpm = val; }
+double VehicleBody::get_engine_max_rpm() const { return engine_max_rpm; }
+void VehicleBody::set_final_drive_ratio(double val) { final_drive_ratio = val; }
+double VehicleBody::get_final_drive_ratio() const { return final_drive_ratio; }
+void VehicleBody::set_max_brake_torque(double val) { max_brake_torque = val; }
+double VehicleBody::get_max_brake_torque() const { return max_brake_torque; }
+void VehicleBody::set_brake_bias(double val) { brake_bias = std::clamp(val, 0.0, 1.0); }
+double VehicleBody::get_brake_bias() const { return brake_bias; }
+void VehicleBody::set_drag_coefficient(double val) { drag_coefficient = val; }
+double VehicleBody::get_drag_coefficient() const { return drag_coefficient; }
+void VehicleBody::set_wheelbase(double val) { wheelbase = val; }
+double VehicleBody::get_wheelbase() const { return wheelbase; }
+void VehicleBody::set_cg_height(double val) { cg_height = val; }
+double VehicleBody::get_cg_height() const { return cg_height; }
+void VehicleBody::set_front_weight_ratio(double val) { front_weight_ratio = std::clamp(val, 0.0, 1.0); }
+double VehicleBody::get_front_weight_ratio() const { return front_weight_ratio; }
+void VehicleBody::set_tire_model(const Ref<TireModel> &model) { tire_model = model; }
