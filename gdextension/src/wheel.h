@@ -4,6 +4,7 @@
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/ray_cast3d.hpp>
 #include "tire_model.h"
+#include "suspension.h"
 
 namespace godot {
 
@@ -11,19 +12,22 @@ class Wheel : public Node3D {
     GDCLASS(Wheel, Node3D);
 
 private:
-    double suspension_rest_length = 0.35;
-    double suspension_stiffness = 45000.0;
-    double suspension_damping = 4500.0;
-    double suspension_current_length = 0.35;
+    // Suspension (Speed Dreams model)
+    Suspension susp;
+
+    // Wheel
     double wheel_radius = 0.33;
     double wheel_mass = 15.0;
+
+    // State
     double angular_velocity = 0.0;
     double steer_angle = 0.0;
-    double suspension_force = 0.0;
     double fx = 0.0;
     double fy = 0.0;
     bool is_on_ground = false;
     double ground_friction = 1.0;
+    double axle_fz = 0.0;  // ARB force from VehicleBody
+
     Ref<TireModel> tire_model;
     RayCast3D* raycast = nullptr;
 
@@ -46,14 +50,18 @@ public:
     bool get_is_on_ground() const;
     double get_angular_velocity() const;
     double get_rpm() const;
+    double get_susp_x() const;
+    void set_axle_fz(double fz);
     void set_steer_angle(double angle);
     void set_tire_model(const Ref<TireModel> &model);
-    void set_suspension_rest_length(double val);
-    double get_suspension_rest_length() const;
+
+    // Suspension config setters (map to susp struct)
     void set_suspension_stiffness(double val);
     double get_suspension_stiffness() const;
     void set_suspension_damping(double val);
     double get_suspension_damping() const;
+    void set_suspension_rest_length(double val);
+    double get_suspension_rest_length() const;
     void set_wheel_radius(double val);
     double get_wheel_radius() const;
 

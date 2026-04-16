@@ -4,13 +4,20 @@
 
 using namespace godot;
 
-Wheel::Wheel() {}
+Wheel::Wheel() {
+    susp.K = 55000.0;
+    susp.xMax = 0.5;
+    susp.packers = -0.5;
+    susp.bump.C1 = 5000.0; susp.bump.C2 = 3000.0; susp.bump.v1 = 0.5; susp.bump.b1 = 0.0;
+    susp.rebound.C1 = 4000.0; susp.rebound.C2 = 2500.0; susp.rebound.v1 = 0.5; susp.rebound.b1 = 0.0;
+    susp.init();
+}
+
 Wheel::~Wheel() {}
 
 void Wheel::_ready() {
-    // Create a downward raycast to detect ground contact
     raycast = memnew(RayCast3D);
-    raycast->set_target_position(Vector3(0, -(suspension_rest_length + wheel_radius), 0));
+    raycast->set_target_position(Vector3(0, -(susp.xMax + wheel_radius + 0.1), 0));
     raycast->set_enabled(true);
     add_child(raycast);
 }
@@ -53,24 +60,21 @@ void Wheel::update_physics(
     if (!is_on_ground) {
         fx = 0.0;
         fy = 0.0;
-        suspension_force = 0.0;
+        susp.force = 0.0;
         return;
     }
 
-    // Suspension: spring-damper from raycast hit distance
+    // Suspension travel from raycast
     Vector3 collision_point = raycast->get_collision_point();
     double ground_dist = get_global_position().y - collision_point.y - wheel_radius;
-    double new_length = std::clamp(ground_dist, 0.0, suspension_rest_length);
-    double compression = suspension_rest_length - new_length;
-    double susp_velocity = (new_length - suspension_current_length) / dt;
-    suspension_current_length = new_length;
+    double prev_x = susp.x;
+    susp.x = ground_dist - susp.xMax;  // 0 = fully extended, negative = compressed
+    susp.v = (susp.x - prev_x) / dt;
+    susp.update();
 
-    double spring = suspension_stiffness * compression;
-    double damper = -suspension_damping * susp_velocity;
-    suspension_force = std::max(0.0, spring + damper);
-
-    // Use suspension force as vertical load for tire model
-    double vertical_load = suspension_force;
+    // Vertical load = suspension force + ARB contribution
+    double vertical_load = susp.force + axle_fz;
+    if (vertical_load < 0.0) vertical_load = 0.0;
 
     // Wheel directions (accounting for steer)
     Transform3D wheel_transform = get_global_transform();
@@ -101,11 +105,10 @@ void Wheel::update_physics(
         sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Simple traction control: limit sx to keep tire near peak grip
+    // Simple traction control
     double max_slip = 0.15;
     double effective_throttle = throttle_torque;
     if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
-        // Reduce throttle proportionally to excess slip
         double slip_excess = (std::abs(sx) - max_slip) / (1.0 - max_slip);
         effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.9));
     }
@@ -123,19 +126,27 @@ void Wheel::update_physics(
     }
 }
 
-double Wheel::get_suspension_force() const { return suspension_force; }
+double Wheel::get_suspension_force() const { return susp.force; }
 double Wheel::get_fx() const { return fx; }
 double Wheel::get_fy() const { return fy; }
 bool Wheel::get_is_on_ground() const { return is_on_ground; }
 double Wheel::get_angular_velocity() const { return angular_velocity; }
 double Wheel::get_rpm() const { return std::abs(angular_velocity) * 60.0 / (2.0 * Math_PI); }
+double Wheel::get_susp_x() const { return susp.x; }
+void Wheel::set_axle_fz(double fz) { axle_fz = fz; }
 void Wheel::set_steer_angle(double angle) { steer_angle = angle; }
 void Wheel::set_tire_model(const Ref<TireModel> &model) { tire_model = model; }
-void Wheel::set_suspension_rest_length(double val) { suspension_rest_length = val; }
-double Wheel::get_suspension_rest_length() const { return suspension_rest_length; }
-void Wheel::set_suspension_stiffness(double val) { suspension_stiffness = val; }
-double Wheel::get_suspension_stiffness() const { return suspension_stiffness; }
-void Wheel::set_suspension_damping(double val) { suspension_damping = val; }
-double Wheel::get_suspension_damping() const { return suspension_damping; }
+void Wheel::set_suspension_rest_length(double val) { susp.xMax = val; }
+double Wheel::get_suspension_rest_length() const { return susp.xMax; }
+void Wheel::set_suspension_stiffness(double val) { susp.K = val; susp.init(); }
+double Wheel::get_suspension_stiffness() const { return susp.K; }
+void Wheel::set_suspension_damping(double val) {
+    susp.bump.C1 = val;
+    susp.bump.C2 = val * 0.6;
+    susp.rebound.C1 = val * 0.8;
+    susp.rebound.C2 = val * 0.5;
+    susp.init();
+}
+double Wheel::get_suspension_damping() const { return susp.bump.C1; }
 void Wheel::set_wheel_radius(double val) { wheel_radius = val; }
 double Wheel::get_wheel_radius() const { return wheel_radius; }
