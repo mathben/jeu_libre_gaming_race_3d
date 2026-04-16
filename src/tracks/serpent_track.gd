@@ -82,11 +82,11 @@ func _build_lighting() -> void:
 
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = 1  # BG_COLOR
 	env.background_color = Color(0.4, 0.55, 0.8)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_source = 1  # AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.5, 0.55, 0.65)
 	env.ambient_light_energy = 0.4
-	env.tonemap_mode = Environment.TONE_MAP_ACES
+	env.tonemap_mode = 2  # ACES
 	env_node.environment = env
 	add_child(env_node)
