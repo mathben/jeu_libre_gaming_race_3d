@@ -6,6 +6,7 @@ var selected_car_config: Resource  # VehicleConfig
 var selected_track: String = "res://src/tracks/test_track.tscn"
 var race_active: bool = false
 var num_laps: int = 3
+var ai_difficulty: int = 1  # 0=easy, 1=normal, 2=hard
 var best_overall_time: float = -1.0
 var best_lap_records: Dictionary = {}  # track_path -> best_lap_time
 

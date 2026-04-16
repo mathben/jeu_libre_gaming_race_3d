@@ -25,11 +25,14 @@ var oval_waypoints: PackedVector3Array = PackedVector3Array([
 # Grid positions: 2 cars per row, staggered, behind pole position
 # Player is at row 0 (pole). AI starts at rows 1, 2, 3.
 # Each row is 8m behind, cars offset left/right by 3m
-var _ai_configs: Array[Dictionary] = [
+var _ai_configs_base: Array[Dictionary] = [
 	{"name": "AI Strada", "config": "res://src/vehicles/strada_rs.tres", "speed": 50.0, "row": 1, "side": 1},
 	{"name": "AI Veloce", "config": "res://src/vehicles/veloce_gt.tres", "speed": 60.0, "row": 2, "side": -1},
 	{"name": "AI Furio", "config": "res://src/vehicles/furio_500.tres", "speed": 70.0, "row": 2, "side": 1},
 ]
+
+# Speed multiplier per difficulty: 0=easy, 1=normal, 2=hard
+var _difficulty_mult: Array[float] = [0.6, 1.0, 1.4]
 
 var _ai_drivers: Array = []
 
@@ -63,7 +66,9 @@ func get_waypoints_for_track(track_path: String) -> PackedVector3Array:
 
 func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 	var spawned: Array = []
-	for ai_data in _ai_configs:
+	var diff: int = clampi(GameState.ai_difficulty, 0, 2)
+	var speed_mult: float = _difficulty_mult[diff]
+	for ai_data in _ai_configs_base:
 		var car_instance: Node = vehicle_scene.instantiate()
 		car_instance.name = ai_data["name"]
 
@@ -98,7 +103,7 @@ func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 		ai.name = "AIDriver"
 		car_instance.add_child(ai)
 		var wps: PackedVector3Array = get_waypoints_for_track(GameState.selected_track)
-		ai.setup(car_instance, wps, ai_data["speed"])
+		ai.setup(car_instance, wps, ai_data["speed"] * speed_mult)
 		ai.set_physics_process(false)  # Wait for GO
 		_ai_drivers.append(ai)
 

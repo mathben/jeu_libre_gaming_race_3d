@@ -73,6 +73,26 @@ func _ready() -> void:
 	plus_btn.pressed.connect(_on_plus_lap)
 	lap_hbox.add_child(plus_btn)
 
+	# Difficulty selector
+	var diff_hbox := HBoxContainer.new()
+	diff_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	diff_hbox.add_theme_constant_override("separation", 10)
+	vbox.add_child(diff_hbox)
+
+	var diff_label := Label.new()
+	diff_label.text = "Difficulté IA:"
+	diff_label.add_theme_font_size_override("font_size", 20)
+	diff_hbox.add_child(diff_label)
+
+	var difficulties: Array[String] = ["Facile", "Normal", "Difficile"]
+	for i in range(3):
+		var dbtn := Button.new()
+		dbtn.text = difficulties[i]
+		dbtn.custom_minimum_size = Vector2(100, 35)
+		dbtn.add_theme_font_size_override("font_size", 16)
+		dbtn.pressed.connect(_on_difficulty.bind(i))
+		diff_hbox.add_child(dbtn)
+
 	# Start button
 	var btn := Button.new()
 	btn.text = "DÉMARRER"
@@ -149,6 +169,9 @@ func _highlight() -> void:
 			style.set_border_width_all(1)
 		style.set_corner_radius_all(8)
 		_cards[i].add_theme_stylebox_override("panel", style)
+
+func _on_difficulty(level: int) -> void:
+	GameState.ai_difficulty = level
 
 func _on_minus_lap() -> void:
 	_num_laps = max(1, _num_laps - 1)

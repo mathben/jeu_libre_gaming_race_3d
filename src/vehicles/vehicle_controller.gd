@@ -7,6 +7,8 @@ extends Node
 @export var config: VehicleConfig
 
 var vehicle_body: VehicleBody
+var _nitro_charge: float = 100.0  # percentage
+var _nitro_active: bool = false
 
 func _ready() -> void:
 	vehicle_body = get_parent() as VehicleBody
@@ -64,7 +66,7 @@ func _apply_config() -> void:
 		cabin_mat.roughness = 0.1
 		cabin.material = cabin_mat
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not vehicle_body:
 		return
 
@@ -105,3 +107,17 @@ func _physics_process(_delta: float) -> void:
 		vehicle_body.shift_up()
 	if Input.is_action_just_pressed("shift_down"):
 		vehicle_body.shift_down()
+
+	# Nitro boost (N or Space)
+	var nitro_pressed: bool = Input.is_key_pressed(KEY_N) or Input.is_key_pressed(KEY_SPACE)
+	if nitro_pressed and _nitro_charge > 0.0 and speed > 5.0:
+		_nitro_active = true
+		_nitro_charge -= delta * 25.0  # drains in 4 seconds
+		_nitro_charge = maxf(_nitro_charge, 0.0)
+		# Apply forward boost force
+		var fwd: Vector3 = -vehicle_body.global_transform.basis.z
+		vehicle_body.apply_central_force(fwd * vehicle_body.mass * 8.0)
+	else:
+		_nitro_active = false
+		# Recharge slowly when not using
+		_nitro_charge = minf(_nitro_charge + delta * 5.0, 100.0)

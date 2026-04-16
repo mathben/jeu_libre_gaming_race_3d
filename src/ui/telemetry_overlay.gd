@@ -13,6 +13,10 @@ var _speed_history: PackedFloat64Array = PackedFloat64Array()
 var _max_history: int = 600  # 5 seconds at 120Hz
 var _time_elapsed: float = 0.0
 var _peak_speed: float = 1.0
+var _zero_to_100: float = -1.0  # time to reach 100 km/h
+var _zero_to_200: float = -1.0  # time to reach 200 km/h
+var _accel_started: bool = false
+var _accel_start_time: float = 0.0
 
 func _ready() -> void:
 	_root = Control.new()
@@ -48,6 +52,7 @@ func _ready() -> void:
 	controls.text += "I      Reset camera angle\n"
 	controls.text += "T/F3   Toggle telemetry\n"
 	controls.text += "R      Reset timer/graph\n"
+	controls.text += "N/SPC  Nitro boost\n"
 	controls.text += "X      Reset car\n"
 	controls.text += "5/F5   Toggle rain\n"
 	controls.text += "P/ESC  Pause menu"
@@ -84,15 +89,30 @@ func _physics_process(delta: float) -> void:
 			var prev_spd: float = _speed_history[_speed_history.size() - 2]
 			accel = (speed - prev_spd) / 3.6 / delta  # m/s²
 
+		# Auto 0-100 / 0-200 timer
+		if not _accel_started and speed > 2.0 and throttle_input > 0.5:
+			_accel_started = true
+			_accel_start_time = _time_elapsed
+			_zero_to_100 = -1.0
+			_zero_to_200 = -1.0
+		if _accel_started:
+			if _zero_to_100 < 0 and speed >= 100.0:
+				_zero_to_100 = _time_elapsed - _accel_start_time
+			if _zero_to_200 < 0 and speed >= 200.0:
+				_zero_to_200 = _time_elapsed - _accel_start_time
+		if speed < 1.0:
+			_accel_started = false
+
 		_label.text = "=== TELEMETRY ===\n"
 		_label.text += "Speed: %.1f km/h (peak: %.1f)\n" % [speed, _peak_speed]
 		_label.text += "Accel: %.1f m/s² (%.2f g)\n" % [accel, accel / 9.81]
 		_label.text += "RPM: %.0f  Gear: %d (auto)\n" % [rpm, gear]
 		_label.text += "Throttle: %.0f%%  Brake: %.0f%%\n" % [throttle_input * 100, brake_input * 100]
-		_label.text += "Vel: (%.1f, %.1f, %.1f)\n" % [vel.x, vel.y, vel.z]
-		_label.text += "Height: %.2f m\n" % vehicle_body.global_position.y
-		_label.text += "Time: %.1fs  FPS: %.0f\n" % [_time_elapsed, Engine.get_frames_per_second()]
-		_label.text += "\n[R] reset timer/graph"
+		var t100: String = "%.2fs" % _zero_to_100 if _zero_to_100 > 0 else "---"
+		var t200: String = "%.2fs" % _zero_to_200 if _zero_to_200 > 0 else "---"
+		_label.text += "0-100: %s  0-200: %s\n" % [t100, t200]
+		_label.text += "Height: %.2f m  FPS: %.0f\n" % [vehicle_body.global_position.y, Engine.get_frames_per_second()]
+		_label.text += "\n[R] reset"
 
 		_graph.speed_history = _speed_history
 		_graph.peak_speed = _peak_speed
@@ -104,6 +124,9 @@ func _physics_process(delta: float) -> void:
 		_speed_history.clear()
 		_peak_speed = 1.0
 		_time_elapsed = 0.0
+		_zero_to_100 = -1.0
+		_zero_to_200 = -1.0
+		_accel_started = false
 
 
 class SpeedGraph extends Control:

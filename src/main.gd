@@ -24,6 +24,7 @@ const LapTimesScene = preload("res://src/ui/lap_times_display.gd")
 const WeatherScene = preload("res://src/weather/weather_system.gd")
 const TrackLimitsScene = preload("res://src/tracks/track_limits.gd")
 const GearDisplayScene = preload("res://src/ui/gear_display.gd")
+const NitroBarScene = preload("res://src/ui/nitro_bar.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -205,6 +206,15 @@ func _ready() -> void:
 	gear_disp.vehicle_body = vehicle
 	gear_disp.position = Vector2(920, 950)
 	minimap_layer.add_child(gear_disp)
+
+	# Nitro bar (above speedometer)
+	var nitro := Control.new()
+	nitro.set_script(NitroBarScene)
+	var ctrl := vehicle.get_node_or_null("Controller")
+	if ctrl:
+		nitro.vehicle_controller = ctrl
+	nitro.position = Vector2(30, 570)
+	minimap_layer.add_child(nitro)
 
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
