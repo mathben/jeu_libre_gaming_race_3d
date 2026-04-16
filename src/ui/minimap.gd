@@ -18,7 +18,7 @@ func _draw() -> void:
 
 	var center := size / 2.0
 
-	if not vehicle_body:
+	if not vehicle_body or not vehicle_body.is_inside_tree():
 		return
 
 	var car_pos := vehicle_body.global_position

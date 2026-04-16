@@ -14,7 +14,7 @@ func _ready() -> void:
 	_mark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 func _physics_process(_delta: float) -> void:
-	if not vehicle_body:
+	if not vehicle_body or not vehicle_body.is_inside_tree():
 		return
 
 	var vel: Vector3 = vehicle_body.get_linear_velocity()
