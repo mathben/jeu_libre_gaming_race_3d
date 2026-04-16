@@ -26,6 +26,7 @@ const TrackLimitsScene = preload("res://src/tracks/track_limits.gd")
 const GearDisplayScene = preload("res://src/ui/gear_display.gd")
 const NitroBarScene = preload("res://src/ui/nitro_bar.gd")
 const ControlsHelpScene = preload("res://src/ui/controls_help.gd")
+const GhostRecorderScene = preload("res://src/vehicles/ghost_recorder.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -39,6 +40,8 @@ var _countdown: Node
 var _lap_times: Array = []
 var _ai_spawner: Node = null
 var _lap_display: Node = null
+var _ghost: Node = null
+var _best_lap_time: float = -1.0
 
 func _ready() -> void:
 	# Load selected track (replace default if different)
@@ -189,6 +192,12 @@ func _ready() -> void:
 	col_fx.vehicle_body = vehicle
 	add_child(col_fx)
 
+	# Ghost recorder
+	_ghost = Node.new()
+	_ghost.set_script(GhostRecorderScene)
+	_ghost.vehicle_body = vehicle
+	add_child(_ghost)
+
 	# Weather (F5 to toggle rain)
 	var weather := Node3D.new()
 	weather.set_script(WeatherScene)
@@ -265,6 +274,9 @@ func _on_go() -> void:
 	_race_active = true
 	GameState.race_active = true
 	checkpoint_system.race_start()
+	# Start ghost recording
+	if _ghost:
+		_ghost.start_recording()
 	# Start AI drivers
 	if _ai_spawner and _ai_spawner.has_method("start_all_ai"):
 		_ai_spawner.start_all_ai()
@@ -273,6 +285,16 @@ func _on_lap_completed(lap_number: int, lap_time: float) -> void:
 	_lap_times.append(lap_time)
 	if _lap_display and _lap_display.has_method("add_lap"):
 		_lap_display.add_lap(lap_number, lap_time)
+
+	# Ghost: save if best lap, then start recording next
+	if _ghost:
+		_ghost.stop_recording()
+		if _best_lap_time < 0 or lap_time < _best_lap_time:
+			_best_lap_time = lap_time
+			_ghost.save_as_ghost()
+			_ghost.start_playback()
+		_ghost.start_recording()
+
 	var was_best: bool = GameState.get_track_record(GameState.selected_track) < 0 or lap_time < GameState.get_track_record(GameState.selected_track)
 	GameState.save_lap_record(GameState.selected_track, lap_time)
 	if was_best and lap_number > 1:
