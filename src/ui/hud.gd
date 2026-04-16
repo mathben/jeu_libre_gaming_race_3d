@@ -32,11 +32,23 @@ func _process(_delta: float) -> void:
 	rpm_bar.value = rpm
 	rpm_bar.max_value = 7000.0
 
-	# Gear
+	# Gear with RPM color
 	var gear := vehicle_body.get_current_gear()
 	match gear:
 		0: gear_label.text = "R"
 		_: gear_label.text = str(gear)
+
+	# Color: green → yellow → red based on RPM
+	var rpm_ratio: float = rpm / 8000.0
+	if rpm_ratio > 0.85:
+		gear_label.add_theme_color_override("font_color", Color.RED)
+		rpm_bar.modulate = Color.RED
+	elif rpm_ratio > 0.6:
+		gear_label.add_theme_color_override("font_color", Color.YELLOW)
+		rpm_bar.modulate = Color.YELLOW
+	else:
+		gear_label.add_theme_color_override("font_color", Color.WHITE)
+		rpm_bar.modulate = Color.GREEN
 
 	# Timing
 	if checkpoint_system:

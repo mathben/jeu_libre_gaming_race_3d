@@ -14,6 +14,7 @@ const LeaderboardScene = preload("res://src/ui/leaderboard.gd")
 const PositionDisplayScene = preload("res://src/ui/position_display.gd")
 const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
 const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
+const DustScene = preload("res://src/vehicles/dust_particles.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -46,6 +47,9 @@ func _ready() -> void:
 		if controller:
 			controller.config = GameState.selected_car_config
 			controller._apply_config()
+
+	# Apply lap count
+	checkpoint_system.total_laps = GameState.num_laps
 
 	hud.setup(vehicle, checkpoint_system)
 
@@ -121,11 +125,17 @@ func _ready() -> void:
 	lights.set_script(HeadlightsScene)
 	vehicle.add_child(lights)
 
+	# Dust particles (off-track)
+	var dust := Node3D.new()
+	dust.set_script(DustScene)
+	dust.vehicle_body = vehicle
+	add_child(dust)
+
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
 
-	# AI opponents (oval track only)
-	if not GameState.selected_track or GameState.selected_track == "res://src/tracks/test_track.tscn":
+	# AI opponents (all tracks)
+	if true:
 		_ai_spawner = Node.new()
 		_ai_spawner.set_script(AISpawnerScript)
 		add_child(_ai_spawner)

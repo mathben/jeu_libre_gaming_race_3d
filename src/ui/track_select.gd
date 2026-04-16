@@ -10,6 +10,7 @@ const TRACKS: Array[Dictionary] = [
 
 var _selected: int = 0
 var _cards: Array[PanelContainer] = []
+var _num_laps: int = 3
 
 func _ready() -> void:
 	var bg := ColorRect.new()
@@ -41,6 +42,40 @@ func _ready() -> void:
 
 	_highlight()
 
+	# Lap selector
+	var lap_hbox := HBoxContainer.new()
+	lap_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	lap_hbox.add_theme_constant_override("separation", 15)
+	vbox.add_child(lap_hbox)
+
+	var lap_label := Label.new()
+	lap_label.text = "Nombre de tours:"
+	lap_label.add_theme_font_size_override("font_size", 20)
+	lap_hbox.add_child(lap_label)
+
+	var minus_btn := Button.new()
+	minus_btn.text = " - "
+	minus_btn.add_theme_font_size_override("font_size", 22)
+	minus_btn.pressed.connect(func(): _num_laps = max(1, _num_laps - 1); _lap_display.text = str(_num_laps))
+	lap_hbox.add_child(minus_btn)
+
+	var _lap_display_local := Label.new()
+	_lap_display_local.text = str(_num_laps)
+	_lap_display_local.add_theme_font_size_override("font_size", 28)
+	_lap_display_local.custom_minimum_size = Vector2(40, 0)
+	_lap_display_local.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lap_hbox.add_child(_lap_display_local)
+	# Store reference for lambda access
+	set_meta("lap_display", _lap_display_local)
+
+	var plus_btn := Button.new()
+	plus_btn.text = " + "
+	plus_btn.add_theme_font_size_override("font_size", 22)
+	plus_btn.pressed.connect(func(): _num_laps = min(20, _num_laps + 1); get_meta("lap_display").text = str(_num_laps))
+	lap_hbox.add_child(plus_btn)
+	minus_btn.pressed.connect(func(): get_meta("lap_display").text = str(_num_laps))
+
+	# Start button
 	var btn := Button.new()
 	btn.text = "DÉMARRER"
 	btn.custom_minimum_size = Vector2(300, 60)
@@ -119,4 +154,5 @@ func _highlight() -> void:
 
 func _on_start() -> void:
 	GameState.selected_track = TRACKS[_selected]["scene"]
+	GameState.num_laps = _num_laps
 	get_tree().change_scene_to_file("res://scenes/race.tscn")

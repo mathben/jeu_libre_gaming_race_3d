@@ -33,6 +33,34 @@ var _ai_configs: Array[Dictionary] = [
 
 var _ai_drivers: Array = []
 
+var serpent_waypoints: PackedVector3Array = PackedVector3Array([
+	Vector3(0, 0.5, -40), Vector3(0, 0.5, 0), Vector3(0, 0.5, 40),
+	Vector3(15, 0.5, 65), Vector3(35, 0.5, 65),
+	Vector3(35, 0.5, 30), Vector3(35, 0.5, 0),
+	Vector3(15, 0.5, -5), Vector3(0, 0.5, -5),
+	Vector3(0, 0.5, -40), Vector3(0, 0.5, -60),
+	Vector3(-15, 0.5, -80), Vector3(-30, 0.5, -80),
+	Vector3(-30, 0.5, -50), Vector3(-30, 0.5, -30),
+	Vector3(-15, 0.5, -18), Vector3(0, 0.5, -18),
+])
+
+var colline_waypoints: PackedVector3Array = PackedVector3Array([
+	Vector3(0, 0.5, -50), Vector3(0, 0.5, 0), Vector3(0, 0.5, 50),
+	Vector3(30, 0.5, 70), Vector3(65, 0.5, 70),
+	Vector3(65, 0.5, 40), Vector3(65, 0.5, 20),
+	Vector3(35, 0.5, 10), Vector3(0, 0.5, 10),
+	Vector3(-30, 0.5, -20), Vector3(-65, 0.5, -20),
+	Vector3(-65, 0.5, -50), Vector3(-65, 0.5, -70),
+	Vector3(-35, 0.5, -80), Vector3(0, 0.5, -80),
+])
+
+func get_waypoints_for_track(track_path: String) -> PackedVector3Array:
+	if "serpent" in track_path:
+		return serpent_waypoints
+	elif "colline" in track_path:
+		return colline_waypoints
+	return oval_waypoints
+
 func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 	var spawned: Array = []
 	for ai_data in _ai_configs:
@@ -69,7 +97,8 @@ func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:
 		ai.set_script(AIDriverScript)
 		ai.name = "AIDriver"
 		car_instance.add_child(ai)
-		ai.setup(car_instance, oval_waypoints, ai_data["speed"])
+		var wps: PackedVector3Array = get_waypoints_for_track(GameState.selected_track)
+		ai.setup(car_instance, wps, ai_data["speed"])
 		ai.set_physics_process(false)  # Wait for GO
 		_ai_drivers.append(ai)
 
