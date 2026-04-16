@@ -21,6 +21,9 @@ const CollisionEffectScene = preload("res://src/vehicles/collision_effect.gd")
 const RaceBannerScene = preload("res://src/ui/race_banner.gd")
 const SpeedTrapScene = preload("res://src/ui/speed_trap.gd")
 const LapTimesScene = preload("res://src/ui/lap_times_display.gd")
+const WeatherScene = preload("res://src/weather/weather_system.gd")
+const TrackLimitsScene = preload("res://src/tracks/track_limits.gd")
+const GearDisplayScene = preload("res://src/ui/gear_display.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -183,6 +186,25 @@ func _ready() -> void:
 	col_fx.set_script(CollisionEffectScene)
 	col_fx.vehicle_body = vehicle
 	add_child(col_fx)
+
+	# Weather (F5 to toggle rain)
+	var weather := Node3D.new()
+	weather.set_script(WeatherScene)
+	weather.vehicle_body = vehicle
+	add_child(weather)
+
+	# Track limits penalty
+	var limits := Node.new()
+	limits.set_script(TrackLimitsScene)
+	limits.vehicle_body = vehicle
+	add_child(limits)
+
+	# Large gear display (bottom center)
+	var gear_disp := Control.new()
+	gear_disp.set_script(GearDisplayScene)
+	gear_disp.vehicle_body = vehicle
+	gear_disp.position = Vector2(920, 950)
+	minimap_layer.add_child(gear_disp)
 
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
