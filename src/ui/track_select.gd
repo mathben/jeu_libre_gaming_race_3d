@@ -5,6 +5,7 @@ extends Control
 const TRACKS: Array[Dictionary] = [
 	{"name": "Ovale Test", "scene": "res://src/tracks/test_track.tscn", "desc": "Circuit ovale simple — 2 lignes droites, 2 virages"},
 	{"name": "Circuit Serpent", "scene": "res://src/tracks/serpent_track.tscn", "desc": "S-curves et épingle — virages techniques"},
+	{"name": "Circuit Colline", "scene": "res://src/tracks/colline_track.tscn", "desc": "Figure-8 avec virages larges — rapide et fluide"},
 ]
 
 var _selected: int = 0
@@ -77,6 +78,21 @@ func _create_card(index: int) -> PanelContainer:
 	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	vb.add_child(desc_lbl)
+
+	# Show track record if exists
+	var record: float = GameState.get_track_record(TRACKS[index]["scene"])
+	var rec_lbl := Label.new()
+	if record > 0:
+		var mins: int = int(record) / 60
+		var secs: float = fmod(record, 60.0)
+		rec_lbl.text = "Record: %d:%06.3f" % [mins, secs]
+		rec_lbl.add_theme_color_override("font_color", Color.GOLD)
+	else:
+		rec_lbl.text = "Record: --:--.---"
+		rec_lbl.add_theme_color_override("font_color", Color(0.4, 0.4, 0.5))
+	rec_lbl.add_theme_font_size_override("font_size", 16)
+	rec_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(rec_lbl)
 
 	panel.gui_input.connect(_on_card_input.bind(index))
 	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

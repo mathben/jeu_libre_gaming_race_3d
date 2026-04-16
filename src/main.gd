@@ -9,6 +9,7 @@ const MinimapScene = preload("res://src/ui/minimap.gd")
 const SkidMarksScene = preload("res://src/vehicles/skid_marks.gd")
 const AISpawnerScript = preload("res://src/ai/ai_spawner.gd")
 const SpeedometerScene = preload("res://src/ui/speedometer.gd")
+const RearviewScene = preload("res://src/ui/rearview_mirror.gd")
 const PositionDisplayScene = preload("res://src/ui/position_display.gd")
 const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
 const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
@@ -68,6 +69,13 @@ func _ready() -> void:
 	pos_display.player_body = vehicle
 	pos_display.position = Vector2(1750, 20)
 	minimap_layer.add_child(pos_display)
+
+	# Rearview mirror (top-center)
+	var rearview := Control.new()
+	rearview.set_script(RearviewScene)
+	rearview.vehicle_body = vehicle
+	rearview.position = Vector2(800, 10)
+	minimap_layer.add_child(rearview)
 
 	# Connect lap tracking
 	checkpoint_system.lap_completed.connect(_on_lap_completed)
@@ -143,6 +151,7 @@ func _on_go() -> void:
 
 func _on_lap_completed(lap_number: int, lap_time: float) -> void:
 	_lap_times.append(lap_time)
+	GameState.save_lap_record(GameState.selected_track, lap_time)
 
 func _on_race_finished(total_time: float) -> void:
 	GameState.race_active = false
