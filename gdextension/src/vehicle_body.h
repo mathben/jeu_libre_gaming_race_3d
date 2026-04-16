@@ -4,6 +4,7 @@
 #include <godot_cpp/classes/rigid_body3d.hpp>
 #include "wheel.h"
 #include "tire_model.h"
+#include "differential.h"
 
 namespace godot {
 
@@ -37,6 +38,8 @@ private:
     // Brakes
     double max_brake_torque = 3000.0;      // Nm total
     double brake_bias = 0.6;               // front ratio
+
+    Differential rear_diff;
 
     // Anti-roll bar
     double arb_front_K = 5000.0;
