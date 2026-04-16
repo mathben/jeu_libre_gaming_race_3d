@@ -26,6 +26,7 @@ bin/
 
 # Test binaries
 gdextension/tests/test_runner
+gdextension/tests/test_susp
 
 # SCons build artifacts
 gdextension/.sconsign.dblite
