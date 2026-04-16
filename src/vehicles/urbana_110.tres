@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Urbana 110"
-body_color = Color(0.2, 0.5, 0.8)
+body_color = Color(0.2, 0.5, 0.8, 1)
 category = "Citadine"
 horsepower = 90
 tire_type = "Confort"

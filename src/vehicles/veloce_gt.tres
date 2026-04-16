@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Veloce GT"
-body_color = Color(0.1, 0.2, 0.6)
+body_color = Color(0.1, 0.2, 0.6, 1)
 category = "Grand Tourisme"
 horsepower = 380
 tire_type = "Sport+"
