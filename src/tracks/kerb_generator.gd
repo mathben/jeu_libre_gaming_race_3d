@@ -28,12 +28,12 @@ func _generate_straight_kerbs(center: Vector3, length: float, is_left_track: boo
 	var num_stripes := int(length / KERB_LENGTH)
 	var start_z := center.z - length / 2.0
 
-	for side in [-1, 1]:  # -1 = left edge, +1 = right edge
-		var x_offset := center.x + side * (HALF_TRACK + KERB_WIDTH / 2.0)
+	for side in [-1.0, 1.0]:
+		var x_offset: float = center.x + side * (HALF_TRACK + KERB_WIDTH / 2.0)
 
 		for i in range(num_stripes):
-			var z := start_z + i * KERB_LENGTH + KERB_LENGTH / 2.0
-			var mat := mat_red if (i % 2 == 0) else mat_white
+			var z: float = start_z + float(i) * KERB_LENGTH + KERB_LENGTH / 2.0
+			var mat: StandardMaterial3D = mat_red if (i % 2 == 0) else mat_white
 			_add_kerb_box(Vector3(x_offset, KERB_HEIGHT / 2.0, z), Vector3(KERB_WIDTH, KERB_HEIGHT, KERB_LENGTH), mat)
 
 func _generate_turn_kerbs(center: Vector3, radius: float, is_top: bool) -> void:
@@ -41,8 +41,9 @@ func _generate_turn_kerbs(center: Vector3, radius: float, is_top: bool) -> void:
 	var outer_r := 56.0
 
 	# Kerbs along inner and outer edge of turn
-	for r in [inner_r - KERB_WIDTH / 2.0, outer_r + KERB_WIDTH / 2.0]:
-		var circumference := PI * r  # semicircle
+	var radii: Array[float] = [inner_r - KERB_WIDTH / 2.0, outer_r + KERB_WIDTH / 2.0]
+	for r in radii:
+		var circumference: float = PI * r  # semicircle
 		var num_stripes := int(circumference / KERB_LENGTH)
 		if num_stripes < 1:
 			num_stripes = 1
@@ -56,9 +57,9 @@ func _generate_turn_kerbs(center: Vector3, radius: float, is_top: bool) -> void:
 		for i in range(num_stripes):
 			var t := float(i) / float(num_stripes)
 			var angle := start_angle + t * (end_angle - start_angle) + (end_angle - start_angle) / (2.0 * num_stripes)
-			var x := center.x + r * cos(angle)
-			var z := center.z + r * sin(angle)
-			var mat := mat_red if (i % 2 == 0) else mat_white
+			var x: float = center.x + r * cos(angle)
+			var z: float = center.z + r * sin(angle)
+			var mat: StandardMaterial3D = mat_red if (i % 2 == 0) else mat_white
 
 			# Rotate kerb to follow curve tangent
 			var tangent_angle := angle + PI / 2.0
