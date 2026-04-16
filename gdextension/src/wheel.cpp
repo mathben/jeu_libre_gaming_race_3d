@@ -108,12 +108,12 @@ void Wheel::update_physics(
         sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Simple traction control
-    double max_slip = 0.15;
+    // Traction control: gentle reduction past optimal slip
+    double max_slip = 0.25;
     double effective_throttle = throttle_torque;
     if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
         double slip_excess = (std::abs(sx) - max_slip) / (1.0 - max_slip);
-        effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.9));
+        effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.7));
     }
 
     // Tire forces (Speed Dreams model)
