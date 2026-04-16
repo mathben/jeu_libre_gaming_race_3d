@@ -73,20 +73,20 @@ func _add_road(pos: Vector3, size: Vector3, mat: StandardMaterial3D) -> void:
 
 func _build_lighting() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.transform = Transform3D(
-		Basis(Vector3(0.866, -0.25, 0.433), Vector3(0, 0.866, 0.5), Vector3(-0.5, -0.433, 0.75)),
-		Vector3(0, 50, 0)
-	)
+	sun.position = Vector3(0, 50, 0)
+	sun.rotate_x(deg_to_rad(-55))
+	sun.rotate_y(deg_to_rad(-30))
 	sun.shadow_enabled = true
+	sun.light_energy = 1.2
 	add_child(sun)
 
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = 1  # BG_COLOR
-	env.background_color = Color(0.4, 0.55, 0.8)
+	env.background_color = Color(0.45, 0.6, 0.85)
 	env.ambient_light_source = 1  # AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.5, 0.55, 0.65)
-	env.ambient_light_energy = 0.4
+	env.ambient_light_color = Color(0.6, 0.65, 0.75)
+	env.ambient_light_energy = 0.6
 	env.tonemap_mode = 2  # ACES
 	env_node.environment = env
 	add_child(env_node)
