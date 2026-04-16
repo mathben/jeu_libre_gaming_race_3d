@@ -47,38 +47,64 @@ jeu_libre_gaming_race_3d/
 
 ## 1. Physique Véhicule
 
+**Source :** Physique portée de Speed Dreams simuv5 (GPL, compatible AGPLv3).
+Référence : `/src/modules/simu/simuv5/` dans le dépôt Speed Dreams.
+
 ### Couche 1 — Modèle de Pneu (C++ GDExtension)
 
-- Formule Pacejka "Magic Formula" — standard industrie simulation grip
-- Calcule force latérale/longitudinale en fonction de : angle de dérive, charge verticale, glissement
-- Tourne à 120 Hz (physics tick Godot configurable) pour stabilité
+- Formule Pacejka "Magic Formula" portée de Speed Dreams (`wheel.cpp:731-757`)
+- `F = sin(C * atan(Bx * (1-E) + E * atan(Bx)))` avec slip cappé à 150
+- **Load sensitivity** : `mu = mu_base * (lfMin + (lfMax - lfMin) * exp(lfK * Fz / opLoad))`
+  - Pneus légèrement chargés ont plus de grip (coefficient plus élevé)
+  - Pneus lourdement chargés ont moins de grip → transfert de masse naturel
+- Force combinée : `F_total = F * Fz * mu * surface_friction`, split par ratio sx/sy
+- Tourne à 120 Hz (physics tick Godot)
 
-### Couche 2 — Dynamique Véhicule (C++ GDExtension)
+### Couche 2 — Suspension (C++ GDExtension)
 
-- Modèle suspension (ressort/amortisseur par roue)
+Portée de Speed Dreams (`susp.cpp`).
+
+- **Ressort** : `F = -K * (x - x0) + F0` avec preload configurable
+- **Amortisseur 2 étages** : bump (compression) et rebound (détente) séparés
+  - Lent (< v1 m/s) : `F = C1 * |v| + b1`
+  - Rapide (>= v1 m/s) : `F = C2 * |v| + b2` avec continuité garantie
+- **Bellcrank** : ratio mécanique entre débattement roue et suspension
+- **Packers** : butées de compression (hardstop)
+- **Anti-roll bar** par essieu (porté de `axle.cpp:104-135`)
+  - Force = K_arb * |compression_gauche - compression_droite|
+  - Résiste au roulis en virage
+
+### Couche 3 — Dynamique Véhicule (C++ GDExtension)
+
 - Transfert de masse (accélération, freinage, virage)
-- Différentiel (ouvert, limité, verrouillé)
-- Boîte de vitesses (auto + manuelle séquentielle)
-- Aérodynamique basique (traînée, appui)
+- Différentiel ouvert (50/50 arrière, RWD)
+- Boîte de vitesses manuelle séquentielle
+- Aérodynamique : traînée + appui
+- Traction control simple (limite slip_ratio > 0.15)
+- Amortissement angulaire roll/pitch
 
-### Couche 3 — Contrôle & Feedback (GDScript)
+### Couche 4 — Contrôle & Feedback (GDScript)
 
 - Input joueur → steering, throttle, brake
-- Assists configurables (ABS, traction control, stabilité)
-- Force feedback (si gamepad compatible)
-- Télémétrie temps réel (debug overlay)
+- Traction control intégré au modèle de roue
+- Télémétrie temps réel (debug overlay F3)
 
 ### Données Véhicule
 
-Fichiers `.tres` (ressources Godot) — chaque voiture = un fichier de config :
+Fichiers `.tres` (ressources Godot) — 5 voitures de la citadine au prototype :
 
 ```
-mass = 1350.0
-engine_torque_curve = [...]
-gear_ratios = [3.4, 2.5, 1.8, 1.3, 1.0, 0.75]
-tire_pacejka_B = 10.0
-tire_pacejka_C = 1.9
-suspension_stiffness = 45000.0
+mass = 1250.0
+engine_max_torque = 400.0
+gear_ratios = [-3.2, 3.2, 2.1, 1.5, 1.1, 0.85, 0.68, 0.0]
+tire_B = 12.0       # Pacejka stiffness
+tire_C = 1.9        # Pacejka shape
+tire_D = 2.0        # Friction coefficient (mu)
+tire_E = -0.97      # Pacejka curvature
+suspension_stiffness = 55000.0
+suspension_damping = 5500.0
+arb_front = 5000.0  # Anti-roll bar avant
+arb_rear = 3000.0   # Anti-roll bar arrière
 ```
 
 Le joueur modifie ces paramètres dans le garage.
