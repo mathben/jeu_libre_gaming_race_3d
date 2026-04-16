@@ -100,10 +100,14 @@ void VehicleBody::_physics_process(double delta) {
     // 2. Engine
     update_engine(delta);
 
-    // 3. Drive torque distribution (RWD for now)
+    // 3. Drive torque through LSD (Speed Dreams: differential.cpp:301-330)
     double gear = gear_ratios[current_gear];
     double drive_torque = engine_torque_at_rpm(engine_rpm) * input_throttle * gear * final_drive_ratio;
-    double torque_per_wheel = drive_torque * 0.5; // open diff: 50/50
+
+    double torque_left = 0.0, torque_right = 0.0;
+    double spin_left = wheels[2] ? wheels[2]->get_angular_velocity() : 0.0;
+    double spin_right = wheels[3] ? wheels[3]->get_angular_velocity() : 0.0;
+    rear_diff.update(drive_torque, spin_left, spin_right, torque_left, torque_right);
 
     // 4. Brake torque
     double front_brake = max_brake_torque * input_brake * brake_bias * 0.5;
@@ -126,8 +130,10 @@ void VehicleBody::_physics_process(double delta) {
             wheels[i]->set_steer_angle(steer_rad);
         }
 
-        // Drive: rear wheels only (RWD)
-        double throttle_t = (i >= 2) ? torque_per_wheel : 0.0;
+        // Drive: rear wheels with LSD split
+        double throttle_t = 0.0;
+        if (i == 2) throttle_t = torque_left;
+        if (i == 3) throttle_t = torque_right;
         double brake_t = (i < 2) ? front_brake : rear_brake;
 
         wheels[i]->update_physics(delta, throttle_t, brake_t, velocity, loads[i]);
@@ -184,6 +190,19 @@ void VehicleBody::_physics_process(double delta) {
     double drag_force = 0.5 * air_density * drag_coefficient * frontal_area * speed * speed;
     if (speed > 0.1) {
         apply_central_force(-velocity.normalized() * drag_force);
+    }
+
+    // 8.5 Rolling resistance (Speed Dreams: car.cpp:685-713)
+    double total_roll_res = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (wheels[i] && wheels[i]->get_is_on_ground()) {
+            total_roll_res += wheels[i]->get_roll_res();
+        }
+    }
+    if (speed > 0.5) {
+        apply_central_force(-velocity.normalized() * total_roll_res);
+    } else if (speed > 0.01) {
+        apply_central_force(-velocity.normalized() * total_roll_res * (speed / 0.5));
     }
 
     // 9. Anti-roll: dampen roll and pitch angular velocity
