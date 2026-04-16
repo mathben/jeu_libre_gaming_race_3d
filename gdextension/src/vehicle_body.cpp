@@ -66,6 +66,14 @@ void VehicleBody::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "max_brake_torque"), "set_max_brake_torque", "get_max_brake_torque");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "brake_bias"), "set_brake_bias", "get_brake_bias");
     ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "drag_coefficient"), "set_drag_coefficient", "get_drag_coefficient");
+
+    ClassDB::bind_method(D_METHOD("set_arb_front_K", "val"), &VehicleBody::set_arb_front_K);
+    ClassDB::bind_method(D_METHOD("get_arb_front_K"), &VehicleBody::get_arb_front_K);
+    ClassDB::bind_method(D_METHOD("set_arb_rear_K", "val"), &VehicleBody::set_arb_rear_K);
+    ClassDB::bind_method(D_METHOD("get_arb_rear_K"), &VehicleBody::get_arb_rear_K);
+
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "arb_front_K"), "set_arb_front_K", "get_arb_front_K");
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "arb_rear_K"), "set_arb_rear_K", "get_arb_rear_K");
 }
 
 void VehicleBody::_ready() {
@@ -125,6 +133,21 @@ void VehicleBody::_physics_process(double delta) {
         wheels[i]->update_physics(delta, throttle_t, brake_t, velocity, loads[i]);
     }
 
+    // 6.5 Anti-roll bars (Speed Dreams: axle.cpp:104-135)
+    for (int axle = 0; axle < 2; axle++) {
+        int left = axle * 2 + 1;   // FL=1, RL=3
+        int right = axle * 2;      // FR=0, RR=2
+        if (!wheels[left] || !wheels[right]) continue;
+
+        double K = (axle == 0) ? arb_front_K : arb_rear_K;
+        double diff = wheels[left]->get_susp_x() - wheels[right]->get_susp_x();
+        double sgn = (diff >= 0) ? 1.0 : -1.0;
+        double arb_force = K * std::abs(diff);
+
+        wheels[right]->set_axle_fz(sgn * arb_force);
+        wheels[left]->set_axle_fz(-sgn * arb_force);
+    }
+
     // 7. Apply wheel forces to body
     Vector3 total_longitudinal = Vector3();
     for (int i = 0; i < 4; i++) {
@@ -164,8 +187,8 @@ void VehicleBody::_physics_process(double delta) {
 
     // 9. Anti-roll: dampen roll and pitch angular velocity
     Vector3 angular_vel = get_angular_velocity();
-    double roll_damp = 200.0;
-    double pitch_damp = 100.0;
+    double roll_damp = 80.0;   // was 200
+    double pitch_damp = 40.0;  // was 100
     Vector3 local_angular = t.basis.xform_inv(angular_vel);
     Vector3 anti_roll_torque = t.basis.xform(Vector3(
         -local_angular.x * roll_damp,
@@ -173,18 +196,6 @@ void VehicleBody::_physics_process(double delta) {
         -local_angular.z * pitch_damp
     ));
     apply_torque(anti_roll_torque);
-
-    // 10. Self-righting: push car back upright if tilted
-    Vector3 up = t.basis.get_column(1);
-    double roll_angle = atan2(up.x, up.y);
-    double pitch_angle = atan2(-up.z, up.y);
-    double righting_strength = 500.0;
-    Vector3 righting_torque = t.basis.xform(Vector3(
-        -roll_angle * righting_strength,
-        0.0,
-        -pitch_angle * righting_strength
-    ));
-    apply_torque(righting_torque);
 }
 
 double VehicleBody::engine_torque_at_rpm(double rpm) const {
@@ -277,3 +288,7 @@ double VehicleBody::get_cg_height() const { return cg_height; }
 void VehicleBody::set_front_weight_ratio(double val) { front_weight_ratio = std::clamp(val, 0.0, 1.0); }
 double VehicleBody::get_front_weight_ratio() const { return front_weight_ratio; }
 void VehicleBody::set_tire_model(const Ref<TireModel> &model) { tire_model = model; }
+void VehicleBody::set_arb_front_K(double val) { arb_front_K = val; }
+double VehicleBody::get_arb_front_K() const { return arb_front_K; }
+void VehicleBody::set_arb_rear_K(double val) { arb_rear_K = val; }
+double VehicleBody::get_arb_rear_K() const { return arb_rear_K; }

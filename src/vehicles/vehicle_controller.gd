@@ -42,6 +42,10 @@ func _apply_config() -> void:
 	tire.op_load = config.mass * 9.81 / 4.0
 	vehicle_body.set_tire_model(tire)
 
+	if "arb_front" in config:
+		vehicle_body.arb_front_K = config.arb_front
+		vehicle_body.arb_rear_K = config.arb_rear
+
 func _physics_process(_delta: float) -> void:
 	if not vehicle_body:
 		return

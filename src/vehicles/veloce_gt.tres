@@ -31,4 +31,6 @@ tire_E = -0.97
 suspension_rest_length = 0.35
 suspension_stiffness = 55000.0
 suspension_damping = 5500.0
+arb_front = 5000.0
+arb_rear = 3000.0
 wheel_radius = 0.33

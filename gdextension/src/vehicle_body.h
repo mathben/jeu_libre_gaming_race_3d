@@ -38,6 +38,10 @@ private:
     double max_brake_torque = 3000.0;      // Nm total
     double brake_bias = 0.6;               // front ratio
 
+    // Anti-roll bar
+    double arb_front_K = 5000.0;
+    double arb_rear_K = 3000.0;
+
     // Input state
     double input_throttle = 0.0;
     double input_brake = 0.0;
@@ -90,6 +94,11 @@ public:
     void set_brake_bias(double val);
     double get_brake_bias() const;
     void set_tire_model(const Ref<TireModel> &model);
+
+    void set_arb_front_K(double val);
+    double get_arb_front_K() const;
+    void set_arb_rear_K(double val);
+    double get_arb_rear_K() const;
 
 protected:
     static void _bind_methods();

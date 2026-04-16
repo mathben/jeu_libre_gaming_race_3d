@@ -43,6 +43,8 @@ extends Resource
 @export var suspension_rest_length: float = 0.35
 @export var suspension_stiffness: float = 45000.0
 @export var suspension_damping: float = 4500.0
+@export var arb_front: float = 5000.0
+@export var arb_rear: float = 3000.0
 
 # Wheels
 @export var wheel_radius: float = 0.33
