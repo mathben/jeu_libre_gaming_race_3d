@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://test_track"]
+[gd_scene load_steps=8 format=3 uid="uid://test_track"]
 
 [ext_resource type="Script" path="res://src/tracks/track_manager.gd" id="1"]
 [ext_resource type="Script" path="res://src/tracks/checkpoint_area.gd" id="2"]
+[ext_resource type="Script" path="res://src/tracks/kerb_generator.gd" id="3"]
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_ground"]
 
@@ -63,6 +64,9 @@ operation = 2
 radius = 44.0
 height = 0.04
 sides = 64
+
+[node name="Kerbs" type="Node3D" parent="."]
+script = ExtResource("3")
 
 [node name="StartPosition" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10)
