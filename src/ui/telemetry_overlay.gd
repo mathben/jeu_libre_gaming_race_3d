@@ -44,6 +44,8 @@ func _ready() -> void:
 	controls.text += "E      Shift up\n"
 	controls.text += "Q      Shift down\n"
 	controls.text += "C      Toggle camera\n"
+	controls.text += "U      Orbit camera left\n"
+	controls.text += "I      Reset camera angle\n"
 	controls.text += "T/F3   Toggle telemetry\n"
 	controls.text += "R      Reset timer/graph"
 	_root.add_child(controls)
