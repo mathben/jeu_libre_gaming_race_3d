@@ -2,6 +2,9 @@ extends Node3D
 
 ## Race scene root. Wires up vehicle, track, HUD, camera, countdown.
 
+const CountdownScene = preload("res://src/ui/countdown.gd")
+const EngineSoundScene = preload("res://src/audio/engine_sound.gd")
+
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
 @onready var checkpoint_system: CheckpointSystem = $VehicleBody/CheckpointSystem
@@ -10,7 +13,7 @@ extends Node3D
 
 var _use_chase_cam: bool = true
 var _race_active: bool = false
-var _countdown: Countdown
+var _countdown: Node
 
 func _ready() -> void:
 	# Apply selected car config if available
@@ -26,8 +29,8 @@ func _ready() -> void:
 	if telemetry:
 		telemetry.vehicle_body = vehicle
 
-	var engine_snd := $EngineSound as EngineSound
-	if engine_snd:
+	var engine_snd := $EngineSound
+	if engine_snd and engine_snd.has_method("set"):
 		engine_snd.vehicle_body = vehicle
 
 	chase_cam.current = true
@@ -35,7 +38,9 @@ func _ready() -> void:
 
 	# Freeze car and start countdown
 	vehicle.freeze = true
-	_countdown = Countdown.new()
+	var cd_node := CanvasLayer.new()
+	cd_node.set_script(CountdownScene)
+	_countdown = cd_node
 	add_child(_countdown)
 	_countdown.countdown_finished.connect(_on_go)
 	_countdown.start()
@@ -51,6 +56,5 @@ func _input(event: InputEvent) -> void:
 		chase_cam.current = _use_chase_cam
 		hood_cam.current = not _use_chase_cam
 
-	# Escape to return to menu
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file("res://src/ui/main_menu.tscn")

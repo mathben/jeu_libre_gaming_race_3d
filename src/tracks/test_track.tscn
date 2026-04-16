@@ -78,15 +78,12 @@ shadow_enabled = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 
 [node name="Environment" type="Environment" parent="WorldEnvironment"]
-background_mode = 2
+background_mode = 1
+background_color = Color(0.4, 0.55, 0.8, 1)
 ambient_light_source = 1
 ambient_light_color = Color(0.5, 0.55, 0.65, 1)
 ambient_light_energy = 0.4
 tonemap_mode = 2
-glow_enabled = true
-fog_enabled = true
-fog_light_color = Color(0.7, 0.75, 0.85)
-fog_density = 0.001
 tonemap_mode = 2
 
 [node name="Checkpoint0" type="Area3D" parent="."]
