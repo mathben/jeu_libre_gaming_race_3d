@@ -16,6 +16,18 @@ var _race_active: bool = false
 var _countdown: Node
 
 func _ready() -> void:
+	# Load selected track (replace default if different)
+	if GameState.selected_track and GameState.selected_track != "res://src/tracks/test_track.tscn":
+		var old_track := $TestTrack
+		if old_track:
+			old_track.queue_free()
+		var track_scene: PackedScene = load(GameState.selected_track)
+		if track_scene:
+			var track := track_scene.instantiate()
+			track.name = "Track"
+			add_child(track)
+			move_child(track, 0)
+
 	# Apply selected car config if available
 	if GameState.selected_car_config:
 		var controller := vehicle.get_node("Controller") as VehicleController
@@ -30,8 +42,12 @@ func _ready() -> void:
 		telemetry.vehicle_body = vehicle
 
 	var engine_snd := $EngineSound
-	if engine_snd and engine_snd.has_method("set"):
+	if engine_snd:
 		engine_snd.vehicle_body = vehicle
+
+	var tire_snd := $TireScreech
+	if tire_snd:
+		tire_snd.vehicle_body = vehicle
 
 	chase_cam.current = true
 	hood_cam.current = false

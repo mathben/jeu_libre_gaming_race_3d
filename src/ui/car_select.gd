@@ -148,4 +148,4 @@ func _highlight_selected() -> void:
 
 func _on_start() -> void:
 	GameState.selected_car_config = _configs[_selected]
-	get_tree().change_scene_to_file("res://scenes/race.tscn")
+	get_tree().change_scene_to_file("res://src/ui/track_select.tscn")

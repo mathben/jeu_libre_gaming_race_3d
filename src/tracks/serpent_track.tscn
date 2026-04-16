@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://serpent_track"]
+
+[ext_resource type="Script" path="res://src/tracks/serpent_track.gd" id="1"]
+
+[node name="SerpentTrack" type="Node3D"]
+script = ExtResource("1")
