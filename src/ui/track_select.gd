@@ -53,27 +53,25 @@ func _ready() -> void:
 	lap_label.add_theme_font_size_override("font_size", 20)
 	lap_hbox.add_child(lap_label)
 
+	var lap_display := Label.new()
+	lap_display.text = str(_num_laps)
+	lap_display.add_theme_font_size_override("font_size", 28)
+	lap_display.custom_minimum_size = Vector2(40, 0)
+	lap_display.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	set_meta("lap_display", lap_display)
+
 	var minus_btn := Button.new()
 	minus_btn.text = " - "
 	minus_btn.add_theme_font_size_override("font_size", 22)
-	minus_btn.pressed.connect(func(): _num_laps = max(1, _num_laps - 1); _lap_display.text = str(_num_laps))
+	minus_btn.pressed.connect(_on_minus_lap)
 	lap_hbox.add_child(minus_btn)
-
-	var _lap_display_local := Label.new()
-	_lap_display_local.text = str(_num_laps)
-	_lap_display_local.add_theme_font_size_override("font_size", 28)
-	_lap_display_local.custom_minimum_size = Vector2(40, 0)
-	_lap_display_local.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lap_hbox.add_child(_lap_display_local)
-	# Store reference for lambda access
-	set_meta("lap_display", _lap_display_local)
+	lap_hbox.add_child(lap_display)
 
 	var plus_btn := Button.new()
 	plus_btn.text = " + "
 	plus_btn.add_theme_font_size_override("font_size", 22)
-	plus_btn.pressed.connect(func(): _num_laps = min(20, _num_laps + 1); get_meta("lap_display").text = str(_num_laps))
+	plus_btn.pressed.connect(_on_plus_lap)
 	lap_hbox.add_child(plus_btn)
-	minus_btn.pressed.connect(func(): get_meta("lap_display").text = str(_num_laps))
 
 	# Start button
 	var btn := Button.new()
@@ -151,6 +149,14 @@ func _highlight() -> void:
 			style.set_border_width_all(1)
 		style.set_corner_radius_all(8)
 		_cards[i].add_theme_stylebox_override("panel", style)
+
+func _on_minus_lap() -> void:
+	_num_laps = max(1, _num_laps - 1)
+	get_meta("lap_display").text = str(_num_laps)
+
+func _on_plus_lap() -> void:
+	_num_laps = min(20, _num_laps + 1)
+	get_meta("lap_display").text = str(_num_laps)
 
 func _on_start() -> void:
 	GameState.selected_track = TRACKS[_selected]["scene"]
