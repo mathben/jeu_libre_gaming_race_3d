@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VehicleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/vehicle_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Vortex RS"
+category = "Hypercar V10"
+horsepower = 750
+tire_type = "Slick"
+max_steer_angle = 0.40
+engine_max_torque = 620.0
+engine_max_rpm = 9500.0
+gear_ratios = PackedFloat64Array(-2.8, 2.9, 1.9, 1.4, 1.05, 0.80, 0.62, 0.0)
+final_drive_ratio = 3.0
+mass = 1100.0
+wheelbase = 2.70
+front_track = 1.65
+rear_track = 1.67
+cg_height = 0.24
+front_weight_ratio = 0.41
+max_brake_torque = 4800.0
+brake_bias = 0.56
+drag_coefficient = 0.30
+frontal_area = 1.90
+downforce_coefficient = 0.9
+tire_B = 14.0
+tire_C = 1.9
+tire_D = 3.2
+tire_E = -0.97
+suspension_rest_length = 0.29
+suspension_stiffness = 85000.0
+suspension_damping = 8500.0
+arb_front = 9000.0
+arb_rear = 6000.0
+diff_slip_max = 0.95
+diff_lock_tq = 550.0
+wheel_radius = 0.34

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="VehicleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/vehicle_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Nemesis GT3"
+category = "GT Course"
+horsepower = 600
+tire_type = "Competition+"
+max_steer_angle = 0.42
+engine_max_torque = 530.0
+engine_max_rpm = 8800.0
+gear_ratios = PackedFloat64Array(-3.0, 3.0, 2.0, 1.5, 1.1, 0.82, 0.65, 0.0)
+final_drive_ratio = 3.2
+mass = 1200.0
+wheelbase = 2.72
+front_track = 1.62
+rear_track = 1.64
+cg_height = 0.26
+front_weight_ratio = 0.43
+max_brake_torque = 4200.0
+brake_bias = 0.57
+drag_coefficient = 0.32
+frontal_area = 1.92
+downforce_coefficient = 0.7
+tire_B = 13.5
+tire_C = 1.9
+tire_D = 2.8
+tire_E = -0.97
+suspension_rest_length = 0.30
+suspension_stiffness = 75000.0
+suspension_damping = 7500.0
+arb_front = 7500.0
+arb_rear = 5000.0
+diff_slip_max = 0.90
+diff_lock_tq = 450.0
+wheel_radius = 0.34

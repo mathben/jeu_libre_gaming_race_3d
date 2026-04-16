@@ -1,6 +1,6 @@
 extends Control
 
-## Car selection screen. Displays 5 cars with stats, player picks one.
+## Car selection screen. Displays 8 cars with stats, player picks one.
 
 const CAR_CONFIGS: Array[String] = [
 	"res://src/vehicles/urbana_110.tres",
@@ -8,6 +8,9 @@ const CAR_CONFIGS: Array[String] = [
 	"res://src/vehicles/veloce_gt.tres",
 	"res://src/vehicles/furio_500.tres",
 	"res://src/vehicles/apex_proto.tres",
+	"res://src/vehicles/nemesis_gt3.tres",
+	"res://src/vehicles/vortex_rs.tres",
+	"res://src/vehicles/turismo_ev.tres",
 ]
 
 var _configs: Array[VehicleConfig] = []
@@ -62,7 +65,7 @@ func _build_ui() -> void:
 
 func _create_card(index: int, config: VehicleConfig) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(220, 340)
+	panel.custom_minimum_size = Vector2(180, 320)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 12)
