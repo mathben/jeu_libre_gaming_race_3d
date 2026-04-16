@@ -19,6 +19,11 @@ func _ready() -> void:
 			controller._apply_config()
 
 	hud.setup(vehicle, checkpoint_system)
+
+	var telemetry := $Telemetry as TelemetryOverlay
+	if telemetry:
+		telemetry.vehicle_body = vehicle
+
 	chase_cam.current = true
 	hood_cam.current = false
 	checkpoint_system.race_start()

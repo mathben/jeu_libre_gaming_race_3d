@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://race_scene"]
+[gd_scene load_steps=8 format=3 uid="uid://race_scene"]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://src/tracks/test_track.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/camera/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://src/camera/hood_camera.gd" id="6"]
 [ext_resource type="Script" path="res://src/tracks/checkpoint_system.gd" id="7"]
+[ext_resource type="Script" path="res://src/ui/telemetry_overlay.gd" id="8"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -31,3 +32,6 @@ current = true
 script = ExtResource("6")
 target_path = NodePath("../VehicleBody")
 current = false
+
+[node name="Telemetry" type="CanvasLayer" parent="."]
+script = ExtResource("8")

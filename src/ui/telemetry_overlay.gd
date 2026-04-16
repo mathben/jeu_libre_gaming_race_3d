@@ -6,7 +6,7 @@ extends CanvasLayer
 var _root: Control
 var _label: Label
 var _graph: SpeedGraph
-var _visible: bool = false
+var _visible: bool = true  # visible by default for debugging
 var vehicle_body: VehicleBody
 
 var _speed_history: PackedFloat64Array = PackedFloat64Array()
@@ -18,7 +18,7 @@ func _ready() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.visible = false
+	_root.visible = true
 	add_child(_root)
 
 	_label = Label.new()
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_root.add_child(_graph)
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_F3:
+	if event is InputEventKey and event.pressed and (event.keycode == KEY_F3 or event.keycode == KEY_T):
 		_visible = not _visible
 		_root.visible = _visible
 
