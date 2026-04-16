@@ -1,5 +1,6 @@
 #include "register_types.h"
 #include "tire_model.h"
+#include "wheel.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -12,6 +13,7 @@ void initialize_vehicle_physics_module(ModuleInitializationLevel p_level) {
         return;
     }
     ClassDB::register_class<TireModel>();
+    ClassDB::register_class<Wheel>();
 }
 
 void uninitialize_vehicle_physics_module(ModuleInitializationLevel p_level) {
