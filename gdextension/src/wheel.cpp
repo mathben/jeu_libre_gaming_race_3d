@@ -109,12 +109,17 @@ void Wheel::update_physics(
         sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Traction control: hard cut when wheels spin too much
-    double max_slip = 0.12;  // peak Pacejka grip around 0.08-0.12
+    // Traction control: limit wheel spin to near peak grip
+    double max_slip = 0.10;
     double effective_throttle = throttle_torque;
     if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
-        double slip_excess = (std::abs(sx) - max_slip) / (0.5 - max_slip);
-        effective_throttle = throttle_torque * std::max(1.0 - slip_excess, 0.05);
+        // Hard proportional cut — the more spin, the less torque
+        double ratio = max_slip / std::max(std::abs(sx), 0.01);
+        effective_throttle = throttle_torque * ratio * ratio;  // quadratic falloff
+    }
+    // Also directly limit wheel spin acceleration when way over
+    if (std::abs(sx) > 0.3) {
+        angular_velocity *= 0.98;  // bleed off excess spin
     }
 
     // Tire forces (Speed Dreams model)

@@ -5,9 +5,9 @@ namespace godot {
 
 struct TireThermal {
     // Temperature (Kelvin)
-    double T = 300.0;          // current temperature (27°C ambient)
+    double T = 345.0;          // start pre-warmed (72°C) like tire blankets
     double T_ambient = 300.0;  // ambient air temp
-    double T_opt = 360.0;      // optimal grip temperature (87°C)
+    double T_opt = 350.0;      // optimal grip temperature (77°C) — near start temp
 
     // Wear (0.0 = new, 1.0 = destroyed)
     double wear = 0.0;

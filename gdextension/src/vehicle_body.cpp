@@ -294,25 +294,24 @@ void VehicleBody::update_engine(double dt) {
     }
     engine_rpm = std::clamp(engine_rpm, engine_idle_rpm, engine_max_rpm);
 
-    // Auto-shift based on ground speed, not wheel RPM (wheels may spin)
-    double speed_ms = get_linear_velocity().length();
+    // Auto-shift: use clamped engine RPM (not raw wheel RPM)
     int max_gear = gear_ratios.size() - 1;
     while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
 
-    // Calculate what RPM would be at current speed in each gear
-    double wheel_circumference = 2.0 * Math_PI * 0.33;  // avg wheel radius
-    double ground_rpm = (speed_ms / std::max(wheel_circumference, 0.1)) * 60.0;
+    double shift_up_rpm = engine_max_rpm * 0.80;
+    double shift_down_rpm = engine_max_rpm * 0.30;
 
-    double rpm_in_current = ground_rpm * std::abs(gear_ratios[current_gear]) * final_drive_ratio;
-    double shift_up_rpm = engine_max_rpm * 0.85;
-    double shift_down_rpm = engine_max_rpm * 0.25;
-
-    if (rpm_in_current >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
+    // Use engine_rpm which is already clamped
+    if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
         if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
             current_gear++;
         }
-    } else if (rpm_in_current <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
-        current_gear--;
+    } else if (engine_rpm <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
+        // Only downshift if actual car speed warrants it
+        double speed_kmh = get_linear_velocity().length() * 3.6;
+        if (speed_kmh < current_gear * 15.0) {  // rough: gear 2 below 30, gear 3 below 45, etc
+            current_gear--;
+        }
     }
 }
 
