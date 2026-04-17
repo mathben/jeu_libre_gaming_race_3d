@@ -121,6 +121,19 @@ void Wheel::update_physics(
     // Tire forces (Pacejka)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
+    // DEBUG lateral forces when turning
+    static int _ldbg = 0;
+    if (++_ldbg % 240 == 0 && std::abs(sy) > 0.01 && is_inside_tree()) {
+        double mu_check = tire_model->load_sensitivity(vertical_load);
+        double s_check = sqrt(sx * sx + sy * sy);
+        double mf_check = tire_model->magic_formula(s_check);
+        godot::UtilityFunctions::print(
+            "LATERAL: sy=", sy, " sx=", sx, " s=", s_check,
+            " MF=", mf_check, " mu=", mu_check,
+            " fy=", fy, " Fz=", vertical_load
+        );
+    }
+
     // Rolling resistance (Speed Dreams: wheel.cpp:774)
     double kRollRes = 0.015;
     roll_res = vertical_load * kRollRes;
@@ -143,9 +156,10 @@ void Wheel::update_physics(
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
     angular_velocity += (net_torque / wheel_inertia) * dt;
 
-    // Hard clamp: wheel cannot spin more than 1.2x ground speed
+    // Clamp wheel spin: allow slight overspin for Pacejka to work, more at low speed
     double ground_angular = vx / std::max(wheel_radius, 0.1);
-    double max_angular = std::abs(ground_angular) * 1.2 + 15.0;  // +15 rad/s for launch
+    double low_speed_bonus = 50.0 / (1.0 + std::abs(vx) * 0.5);  // big at standstill, fades with speed
+    double max_angular = std::abs(ground_angular) * 1.15 + low_speed_bonus;
     angular_velocity = std::clamp(angular_velocity, -max_angular, max_angular);
 
     if (brake_torque > 0.0 && std::abs(angular_velocity) < 0.1 && std::abs(throttle_torque) < 0.1) {

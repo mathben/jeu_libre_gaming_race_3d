@@ -197,11 +197,12 @@ void VehicleBody::_physics_process(double delta) {
         total_torque += up * yaw;
     }
 
-    // DEBUG: log total force once per second
+    // DEBUG
     static int _fdbg = 0;
-    if (++_fdbg % 120 == 0 && input_throttle > 0.5) {
+    if (++_fdbg % 120 == 0) {
         double spd = velocity.length() * 3.6;
-        godot::UtilityFunctions::print("BODY: spd=", spd, " force=(", total_force.x, ",", total_force.y, ",", total_force.z, ") gear=", current_gear, " rpm=", engine_rpm);
+        double lat = velocity.dot(t.basis.get_column(0));
+        godot::UtilityFunctions::print("BODY: spd=", spd, " lat_vel=", lat, " force=(", total_force.x, ",", total_force.z, ") yaw=", total_torque.y, " steer=", input_steer);
     }
 
     // Apply net drive force at center (no roll torque from drive forces)
@@ -348,7 +349,15 @@ void VehicleBody::set_cg_height(double val) { cg_height = val; }
 double VehicleBody::get_cg_height() const { return cg_height; }
 void VehicleBody::set_front_weight_ratio(double val) { front_weight_ratio = std::clamp(val, 0.0, 1.0); }
 double VehicleBody::get_front_weight_ratio() const { return front_weight_ratio; }
-void VehicleBody::set_tire_model(const Ref<TireModel> &model) { tire_model = model; }
+void VehicleBody::set_tire_model(const Ref<TireModel> &model) {
+    tire_model = model;
+    // Propagate to all wheels
+    for (int i = 0; i < 4; i++) {
+        if (wheels[i]) {
+            wheels[i]->set_tire_model(tire_model);
+        }
+    }
+}
 void VehicleBody::set_arb_front_K(double val) { arb_front_K = val; }
 double VehicleBody::get_arb_front_K() const { return arb_front_K; }
 void VehicleBody::set_arb_rear_K(double val) { arb_rear_K = val; }

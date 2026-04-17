@@ -178,11 +178,12 @@ func _ready() -> void:
 	exhaust.set_script(ExhaustScene)
 	vehicle.add_child(exhaust)
 
-	# Try loading .glb model (replaces CSG if found)
-	var loader := Node.new()
-	loader.set_script(ModelLoaderScene)
-	loader.vehicle_body = vehicle
-	add_child(loader)
+	# .glb model loader disabled — causes is_inside_tree errors
+	# TODO: fix model_loader to not break wheel nodes
+	#var loader := Node.new()
+	#loader.set_script(ModelLoaderScene)
+	#loader.vehicle_body = vehicle
+	#add_child(loader)
 
 	# Headlights
 	var lights := Node3D.new()
