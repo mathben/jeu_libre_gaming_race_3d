@@ -15,12 +15,17 @@ var best_lap_records: Dictionary = {}  # track_path -> best_lap_time
 
 var garage_setups: Dictionary = {}  # car_name -> {prop: value}
 
+var master_volume: float = 1.0
+var fullscreen: bool = false
+
 const SAVE_PATH := "user://records.json"
 const SETUP_PATH := "user://setups.json"
+const OPTIONS_PATH := "user://options.json"
 
 func _ready() -> void:
 	_load_records()
 	_load_setups()
+	_load_options()
 
 func save_lap_record(track: String, lap_time: float) -> void:
 	if track not in best_lap_records or lap_time < best_lap_records[track]:
@@ -62,6 +67,28 @@ func _load_setups() -> void:
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) == OK:
 		garage_setups = json.data
+
+func save_options() -> void:
+	var data := {"volume": master_volume, "fullscreen": fullscreen}
+	var file := FileAccess.open(OPTIONS_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data))
+
+func _load_options() -> void:
+	if not FileAccess.file_exists(OPTIONS_PATH):
+		return
+	var file := FileAccess.open(OPTIONS_PATH, FileAccess.READ)
+	if not file:
+		return
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) == OK:
+		var data: Dictionary = json.data
+		master_volume = data.get("volume", 1.0)
+		fullscreen = data.get("fullscreen", false)
+		# Apply
+		AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))
+		if fullscreen:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _load_records() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
