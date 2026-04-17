@@ -1,0 +1,55 @@
+extends Node
+
+## Replaces CSG placeholder with imported .glb model if available.
+
+var vehicle_body: VehicleBody
+
+func _ready() -> void:
+	# Try to load matching .glb model
+	call_deferred("_try_load_model")
+
+func _try_load_model() -> void:
+	if not vehicle_body:
+		return
+
+	var car_name: String = ""
+	if GameState.selected_car_config and "display_name" in GameState.selected_car_config:
+		car_name = _display_name_to_filename(GameState.selected_car_config.display_name)
+
+	if car_name.is_empty():
+		return
+
+	var model_path: String = "res://assets/models/%s.glb" % car_name
+
+	if not ResourceLoader.exists(model_path):
+		return  # No model file, keep CSG
+
+	var model_scene: PackedScene = load(model_path)
+	if not model_scene:
+		return
+
+	print("Loading 3D model: ", model_path)
+
+	# Remove CSG placeholders
+	for part_name in ["BodyMesh", "Cabin", "Hood", "Spoiler", "SpoilerStandL", "SpoilerStandR"]:
+		var part := vehicle_body.get_node_or_null(part_name)
+		if part:
+			part.queue_free()
+
+	# Remove CSG wheel meshes
+	for wheel_name in ["WheelFL", "WheelFR", "WheelRL", "WheelRR"]:
+		var wheel := vehicle_body.get_node_or_null(wheel_name)
+		if wheel:
+			for child in wheel.get_children():
+				if child is CSGShape3D:
+					child.queue_free()
+
+	# Instance the .glb model
+	var model := model_scene.instantiate()
+	model.name = "CarModel"
+	model.scale = Vector3(1, 1, 1)
+	vehicle_body.add_child(model)
+
+func _display_name_to_filename(display_name: String) -> String:
+	# "Turismo EV" -> "turismo_ev"
+	return display_name.to_lower().replace(" ", "_")

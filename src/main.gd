@@ -14,6 +14,7 @@ const LeaderboardScene = preload("res://src/ui/leaderboard.gd")
 const PositionDisplayScene = preload("res://src/ui/position_display.gd")
 const ExhaustScene = preload("res://src/vehicles/exhaust_particles.gd")
 const HeadlightsScene = preload("res://src/vehicles/headlights.gd")
+const ModelLoaderScene = preload("res://src/vehicles/model_loader.gd")
 const DustScene = preload("res://src/vehicles/dust_particles.gd")
 const SkySetupScript = preload("res://src/tracks/sky_setup.gd")
 const CheckpointArrowScene = preload("res://src/ui/checkpoint_arrow.gd")
@@ -174,6 +175,12 @@ func _ready() -> void:
 	var exhaust := GPUParticles3D.new()
 	exhaust.set_script(ExhaustScene)
 	vehicle.add_child(exhaust)
+
+	# Try loading .glb model (replaces CSG if found)
+	var loader := Node.new()
+	loader.set_script(ModelLoaderScene)
+	loader.vehicle_body = vehicle
+	add_child(loader)
 
 	# Headlights
 	var lights := Node3D.new()
