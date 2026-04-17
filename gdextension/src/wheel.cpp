@@ -151,16 +151,19 @@ void Wheel::update_physics(
         align_torque = 0.0;
     }
 
-    // Wheel spin integration
+    // Wheel spin integration with implicit damping
     double net_torque = effective_throttle - brake_torque * (angular_velocity > 0 ? 1.0 : -1.0) - fx * wheel_radius;
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
     angular_velocity += (net_torque / wheel_inertia) * dt;
 
-    // Clamp wheel spin: allow slight overspin for Pacejka to work, more at low speed
+    // Soft spin limit: exponential drag when wheel spins faster than ground
     double ground_angular = vx / std::max(wheel_radius, 0.1);
-    double low_speed_bonus = 50.0 / (1.0 + std::abs(vx) * 0.5);  // big at standstill, fades with speed
-    double max_angular = std::abs(ground_angular) * 1.15 + low_speed_bonus;
-    angular_velocity = std::clamp(angular_velocity, -max_angular, max_angular);
+    double spin_ratio = (std::abs(angular_velocity) - std::abs(ground_angular)) / std::max(std::abs(ground_angular) + 5.0, 1.0);
+    if (spin_ratio > 0.1) {
+        // Drag proportional to excess — soft, no oscillation
+        double drag = 1.0 - std::min(spin_ratio * 0.3, 0.5);  // max 50% reduction per frame
+        angular_velocity *= drag;
+    }
 
     if (brake_torque > 0.0 && std::abs(angular_velocity) < 0.1 && std::abs(throttle_torque) < 0.1) {
         angular_velocity = 0.0;

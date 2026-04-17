@@ -258,8 +258,9 @@ func _ready() -> void:
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
 
-	# AI opponents (race mode only)
-	if GameState.game_mode == 0:
+	# AI opponents disabled — causes is_inside_tree flood
+	# TODO: fix IA VehicleBody lifecycle
+	if false and GameState.game_mode == 0:
 		_ai_spawner = Node.new()
 		_ai_spawner.set_script(AISpawnerScript)
 		add_child(_ai_spawner)
