@@ -9,6 +9,7 @@ func _ready() -> void:
 	add_child(bg)
 	move_child(bg, 0)  # behind everything
 
+	%QuickStartButton.pressed.connect(_on_quick_start)
 	%PlayButton.pressed.connect(_on_play)
 	%ChampionshipButton.pressed.connect(_on_championship)
 	%TimeTrialButton.pressed.connect(_on_time_trial)
@@ -35,6 +36,14 @@ func _ready() -> void:
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.position = Vector2(-200, -30)
 	add_child(ver)
+
+func _on_quick_start() -> void:
+	# Load fastest car and go straight to race
+	GameState.game_mode = 0
+	GameState.selected_car_config = load("res://src/vehicles/turismo_ev.tres")
+	GameState.selected_track = "res://src/tracks/test_track.tscn"
+	GameState.num_laps = 3
+	get_tree().change_scene_to_file("res://scenes/race.tscn")
 
 func _on_play() -> void:
 	GameState.game_mode = 0  # race
