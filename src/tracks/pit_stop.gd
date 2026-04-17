@@ -79,13 +79,11 @@ func _physics_process(delta: float) -> void:
 		if speed > 40.0:
 			body.apply_central_force(-body.get_linear_velocity().normalized() * 500.0)
 
-		# Repair damage over time
-		var dmg_node := body.get_parent().get_node_or_null("DamageSystem")
-		if not dmg_node:
-			# Try finding in scene root children
-			for child in get_tree().current_scene.get_children():
-				if child.has_method("get_damage_percent") and child.get("vehicle_body") == body:
-					dmg_node = child
-					break
+		# Repair damage over time — find damage system in scene
+		var dmg_node: Node = null
+		for child in get_tree().current_scene.get_children():
+			if child.has_method("get_damage_percent") and child.get("vehicle_body") == body:
+				dmg_node = child
+				break
 		if dmg_node and dmg_node.has_method("repair"):
 			dmg_node.repair(delta * 15.0)  # ~7 seconds for full repair

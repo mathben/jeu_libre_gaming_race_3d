@@ -208,7 +208,7 @@ func _ready() -> void:
 	var pit := Node3D.new()
 	pit.set_script(PitStopScene)
 	add_child(pit)
-	pit.setup(Vector3(-12, 0, -10))  # beside start line
+	pit.call_deferred("setup", Vector3(-12, 0, -10))
 
 	# Weather (F5 to toggle rain)
 	var weather := Node3D.new()
