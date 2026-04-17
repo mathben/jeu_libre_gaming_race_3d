@@ -347,12 +347,38 @@ func _show_notification(text: String, color: Color) -> void:
 
 func _on_race_finished(total_time: float) -> void:
 	GameState.race_active = false
+
+	# Championship: award points and advance
+	if GameState.game_mode == 2:
+		_award_championship_points()
+		GameState.championship_track_index += 1
+		# Show standings after short delay
+		await get_tree().create_timer(2.0).timeout
+		get_tree().change_scene_to_file("res://src/ui/championship_standings.tscn")
+		return
+
 	var results := CanvasLayer.new()
 	results.set_script(RaceResultsScene)
 	add_child(results)
 	var dmg: float = _damage_system.get_damage_percent() if _damage_system and _damage_system.has_method("get_damage_percent") else 0.0
 	results.set_extra_stats(0.0, dmg)
 	results.show_results(_lap_times, checkpoint_system.best_lap_time, total_time)
+
+func _award_championship_points() -> void:
+	# Points: 1st=25, 2nd=18, 3rd=15, 4th=12
+	var pts: Array[int] = [25, 18, 15, 12, 10, 8, 6, 4]
+	# Simple: player gets points based on random position (we don't have real position tracking yet)
+	# Award player 1st place points for now — proper tracking needs position_display data
+	if "player" in GameState.championship_points:
+		GameState.championship_points["player"] += pts[0]
+	# AI gets random lower positions
+	var ai_positions: Array[int] = [1, 2, 3]
+	ai_positions.shuffle()
+	var ai_names: Array[String] = ["AI Strada", "AI Veloce", "AI Furio"]
+	for i in range(ai_names.size()):
+		var name: String = ai_names[i]
+		if name in GameState.championship_points and ai_positions[i] < pts.size():
+			GameState.championship_points[name] += pts[ai_positions[i]]
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("camera_toggle"):

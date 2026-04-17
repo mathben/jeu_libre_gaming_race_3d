@@ -164,4 +164,8 @@ func _on_garage() -> void:
 
 func _on_start() -> void:
 	GameState.selected_car_config = _configs[_selected]
-	get_tree().change_scene_to_file("res://src/ui/track_select.tscn")
+	if GameState.game_mode == 2:
+		# Championship: skip track select, go directly to race
+		get_tree().change_scene_to_file("res://scenes/race.tscn")
+	else:
+		get_tree().change_scene_to_file("res://src/ui/track_select.tscn")

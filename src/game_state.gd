@@ -7,7 +7,9 @@ var selected_track: String = "res://src/tracks/test_track.tscn"
 var race_active: bool = false
 var num_laps: int = 3
 var ai_difficulty: int = 1  # 0=easy, 1=normal, 2=hard
-var game_mode: int = 0      # 0=race, 1=time_trial
+var game_mode: int = 0      # 0=race, 1=time_trial, 2=championship
+var championship_track_index: int = 0
+var championship_points: Dictionary = {}
 var best_overall_time: float = -1.0
 var best_lap_records: Dictionary = {}  # track_path -> best_lap_time
 
