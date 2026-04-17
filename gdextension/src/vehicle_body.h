@@ -47,6 +47,7 @@ private:
 
     // Previous frame velocity for acceleration calc
     Vector3 prev_velocity = Vector3();
+    bool _initialized = false;
 
     // Input state
     double input_throttle = 0.0;

@@ -33,6 +33,7 @@ private:
     double ground_friction = 1.0;
     double axle_fz = 0.0;  // ARB force from VehicleBody
 
+    bool _initialized = false;
     Ref<TireModel> tire_model;
     TireThermal thermal;
     RayCast3D* raycast = nullptr;

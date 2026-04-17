@@ -95,6 +95,7 @@ void VehicleBody::_ready() {
 
 void VehicleBody::_physics_process(double delta) {
     if (!is_inside_tree()) return;
+    if (!_initialized) { _initialized = true; return; }  // skip first frame
     // 1. Weight distribution (uses real acceleration)
     double loads[4];
     update_weight_distribution(loads, delta);
