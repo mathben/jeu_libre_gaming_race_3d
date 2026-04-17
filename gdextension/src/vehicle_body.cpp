@@ -197,6 +197,13 @@ void VehicleBody::_physics_process(double delta) {
         total_torque += up * yaw;
     }
 
+    // DEBUG: log total force once per second
+    static int _fdbg = 0;
+    if (++_fdbg % 120 == 0 && input_throttle > 0.5) {
+        double spd = velocity.length() * 3.6;
+        godot::UtilityFunctions::print("BODY: spd=", spd, " force=(", total_force.x, ",", total_force.y, ",", total_force.z, ") gear=", current_gear, " rpm=", engine_rpm);
+    }
+
     // Apply net drive force at center (no roll torque from drive forces)
     apply_central_force(total_force);
     // Apply yaw torque for steering response
@@ -284,8 +291,8 @@ void VehicleBody::update_engine(double dt) {
     int max_gear = gear_ratios.size() - 1;
     while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
 
-    double shift_up_rpm = engine_max_rpm * 0.75;
-    double shift_down_rpm = engine_max_rpm * 0.30;
+    double shift_up_rpm = engine_max_rpm * 0.55;  // shift earlier for short gears
+    double shift_down_rpm = engine_max_rpm * 0.20;
 
     if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
         if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
