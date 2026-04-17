@@ -78,13 +78,7 @@ void VehicleBody::_bind_methods() {
 }
 
 void VehicleBody::_ready() {
-    // Disable physics until next frame (avoids is_inside_tree errors)
-    set_physics_process(false);
-    callable_mp(this, &VehicleBody::_deferred_init).call_deferred();
-}
-
-void VehicleBody::_deferred_init() {
-    // Find wheel children by name convention
+    // Find wheel children
     wheels[0] = Object::cast_to<Wheel>(find_child("WheelFL"));
     wheels[1] = Object::cast_to<Wheel>(find_child("WheelFR"));
     wheels[2] = Object::cast_to<Wheel>(find_child("WheelRL"));
@@ -97,12 +91,12 @@ void VehicleBody::_deferred_init() {
             }
         }
     }
-    set_physics_process(true);
+    _init_skip = 0;
 }
 
 void VehicleBody::_physics_process(double delta) {
     if (!is_inside_tree()) return;
-    if (!_initialized) { _initialized = true; return; }  // skip first frame
+    if (_init_skip < 3) { _init_skip++; return; }
     // 1. Weight distribution (uses real acceleration)
     double loads[4];
     update_weight_distribution(loads, delta);

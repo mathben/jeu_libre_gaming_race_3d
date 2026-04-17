@@ -47,7 +47,7 @@ private:
 
     // Previous frame velocity for acceleration calc
     Vector3 prev_velocity = Vector3();
-    bool _initialized = false;
+    int _init_skip = 0;
 
     // Input state
     double input_throttle = 0.0;
@@ -65,7 +65,6 @@ public:
     ~VehicleBody();
 
     void _ready() override;
-    void _deferred_init();
     void _physics_process(double delta) override;
 
     // Input setters (called by GDScript controller)
