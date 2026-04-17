@@ -57,11 +57,25 @@ var colline_waypoints: PackedVector3Array = PackedVector3Array([
 	Vector3(-35, 0.5, -80), Vector3(0, 0.5, -80),
 ])
 
+var coastal_waypoints: PackedVector3Array = PackedVector3Array([
+	Vector3(0, 0.5, -70), Vector3(0, 0.5, 0), Vector3(0, 0.5, 80),
+	Vector3(30, 0.5, 110), Vector3(60, 0.5, 110),
+	Vector3(60, 0.5, 80), Vector3(60, 0.5, 50),
+	Vector3(40, 0.5, 48), Vector3(20, 0.5, 40),
+	Vector3(20, 0.5, 20), Vector3(20, 0.5, 0),
+	Vector3(40, 0.5, -10), Vector3(60, 0.5, -10),
+	Vector3(60, 0.5, -40), Vector3(60, 0.5, -65),
+	Vector3(40, 0.5, -72), Vector3(0, 0.5, -72),
+	Vector3(0, 0.5, -100),
+])
+
 func get_waypoints_for_track(track_path: String) -> PackedVector3Array:
 	if "serpent" in track_path:
 		return serpent_waypoints
 	elif "colline" in track_path:
 		return colline_waypoints
+	elif "coastal" in track_path:
+		return coastal_waypoints
 	return oval_waypoints
 
 func spawn_opponents(parent: Node, vehicle_scene: PackedScene) -> Array:

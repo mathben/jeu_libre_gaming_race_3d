@@ -6,6 +6,7 @@ const TRACKS: Array[Dictionary] = [
 	{"name": "Ovale Test", "scene": "res://src/tracks/test_track.tscn", "desc": "Circuit ovale simple — 2 lignes droites, 2 virages"},
 	{"name": "Circuit Serpent", "scene": "res://src/tracks/serpent_track.tscn", "desc": "S-curves et épingle — virages techniques"},
 	{"name": "Circuit Colline", "scene": "res://src/tracks/colline_track.tscn", "desc": "Figure-8 avec virages larges — rapide et fluide"},
+	{"name": "Circuit Côtier", "scene": "res://src/tracks/coastal_track.tscn", "desc": "Long circuit rapide avec chicane et vue mer"},
 ]
 
 var _selected: int = 0

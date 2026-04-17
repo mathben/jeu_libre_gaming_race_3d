@@ -27,6 +27,8 @@ const GearDisplayScene = preload("res://src/ui/gear_display.gd")
 const NitroBarScene = preload("res://src/ui/nitro_bar.gd")
 const ControlsHelpScene = preload("res://src/ui/controls_help.gd")
 const GhostRecorderScene = preload("res://src/vehicles/ghost_recorder.gd")
+const DamageSystemScene = preload("res://src/vehicles/damage_system.gd")
+const DamageBarScene = preload("res://src/ui/damage_bar.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -42,6 +44,7 @@ var _ai_spawner: Node = null
 var _lap_display: Node = null
 var _ghost: Node = null
 var _best_lap_time: float = -1.0
+var _damage_system: Node = null
 
 func _ready() -> void:
 	# Load selected track (replace default if different)
@@ -194,6 +197,12 @@ func _ready() -> void:
 	_ghost.vehicle_body = vehicle
 	add_child(_ghost)
 
+	# Damage system
+	_damage_system = Node.new()
+	_damage_system.set_script(DamageSystemScene)
+	_damage_system.vehicle_body = vehicle
+	add_child(_damage_system)
+
 	# Weather (F5 to toggle rain)
 	var weather := Node3D.new()
 	weather.set_script(WeatherScene)
@@ -212,6 +221,13 @@ func _ready() -> void:
 	gear_disp.vehicle_body = vehicle
 	gear_disp.position = Vector2(920, 950)
 	minimap_layer.add_child(gear_disp)
+
+	# Damage bar (above nitro)
+	var dmg_bar := Control.new()
+	dmg_bar.set_script(DamageBarScene)
+	dmg_bar.damage_system = _damage_system
+	dmg_bar.position = Vector2(30, 540)
+	minimap_layer.add_child(dmg_bar)
 
 	# Nitro bar (above speedometer)
 	var nitro := Control.new()
@@ -327,6 +343,9 @@ func _on_race_finished(total_time: float) -> void:
 	var results := CanvasLayer.new()
 	results.set_script(RaceResultsScene)
 	add_child(results)
+	var top_spd: float = _peak_speed if "_peak_speed" in self else 0.0
+	var dmg: float = _damage_system.get_damage_percent() if _damage_system and _damage_system.has_method("get_damage_percent") else 0.0
+	results.set_extra_stats(vehicle.get_speed_kmh(), dmg)
 	results.show_results(_lap_times, checkpoint_system.best_lap_time, total_time)
 
 func _input(event: InputEvent) -> void:

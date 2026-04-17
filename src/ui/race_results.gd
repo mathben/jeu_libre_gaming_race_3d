@@ -5,6 +5,13 @@ extends CanvasLayer
 
 var _root: Control
 
+var _top_speed: float = 0.0
+var _damage: float = 0.0
+
+func set_extra_stats(top_speed: float, damage: float) -> void:
+	_top_speed = top_speed
+	_damage = damage
+
 func show_results(lap_times: Array, best_time: float, total_time: float) -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -61,6 +68,26 @@ func show_results(lap_times: Array, best_time: float, total_time: float) -> void
 	best_lbl.add_theme_color_override("font_color", Color.GREEN)
 	best_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(best_lbl)
+
+	# Extra stats
+	if _top_speed > 0:
+		var speed_lbl := Label.new()
+		speed_lbl.text = "Vitesse max: %d km/h" % int(_top_speed)
+		speed_lbl.add_theme_font_size_override("font_size", 18)
+		speed_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		speed_lbl.add_theme_color_override("font_color", Color(0.6, 0.7, 0.9))
+		vbox.add_child(speed_lbl)
+
+	if _damage > 0:
+		var dmg_lbl := Label.new()
+		dmg_lbl.text = "Dégâts: %.0f%%" % _damage
+		dmg_lbl.add_theme_font_size_override("font_size", 18)
+		dmg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if _damage > 50:
+			dmg_lbl.add_theme_color_override("font_color", Color.RED)
+		else:
+			dmg_lbl.add_theme_color_override("font_color", Color.YELLOW)
+		vbox.add_child(dmg_lbl)
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 20)

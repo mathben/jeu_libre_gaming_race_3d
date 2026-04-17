@@ -30,6 +30,7 @@ func _ready() -> void:
 		"res://src/tracks/test_track.tscn": "Ovale Test",
 		"res://src/tracks/serpent_track.tscn": "Circuit Serpent",
 		"res://src/tracks/colline_track.tscn": "Circuit Colline",
+		"res://src/tracks/coastal_track.tscn": "Circuit Côtier",
 	}
 
 	var has_records: bool = false
