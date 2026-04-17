@@ -214,8 +214,8 @@ func _build_diff_tab() -> void:
 	tab.add_theme_constant_override("separation", 5)
 	_tab_container.add_child(tab)
 	_tabs["Diff"] = tab
-	_add_slider(tab, "Slip max", "diff_slip_max", 0.30, 1.00, 0.05, "%.2f")
-	_add_slider(tab, "Lock torque (Nm)", "diff_lock_tq", 100, 800, 25)
+	_add_slider(tab, "Slip max (0=open)", "diff_slip_max", 0.0, 1.00, 0.05, "%.2f")
+	_add_slider(tab, "Lock torque (Nm)", "diff_lock_tq", 0, 800, 25)
 
 func _build_chassis_tab() -> void:
 	var tab := VBoxContainer.new()
