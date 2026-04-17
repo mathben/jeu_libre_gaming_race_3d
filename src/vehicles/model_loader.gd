@@ -51,7 +51,7 @@ func _try_load_model() -> void:
 	# Instance the .glb model (Blender Z-up → Godot Y-up: rotate -90° on X)
 	var model := model_scene.instantiate()
 	model.name = "CarModel"
-	model.rotation.x = -PI / 2.0
+	model.rotation.x = PI / 2.0
 	model.position.y = 0.15  # adjust height
 	vehicle_body.add_child(model)
 
