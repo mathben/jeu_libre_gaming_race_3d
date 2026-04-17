@@ -321,6 +321,7 @@ void VehicleBody::shift_down() {
 
 // Telemetry
 double VehicleBody::get_speed_kmh() const {
+    if (!is_inside_tree()) return 0.0;
     return get_linear_velocity().length() * 3.6;
 }
 
