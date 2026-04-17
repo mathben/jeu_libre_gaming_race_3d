@@ -48,10 +48,11 @@ func _try_load_model() -> void:
 				if child is CSGShape3D:
 					child.queue_free()
 
-	# Instance the .glb model
+	# Instance the .glb model (Blender Z-up → Godot Y-up: rotate -90° on X)
 	var model := model_scene.instantiate()
 	model.name = "CarModel"
-	model.scale = Vector3(1, 1, 1)
+	model.rotation.x = -PI / 2.0
+	model.position.y = 0.15  # adjust height
 	vehicle_body.add_child(model)
 
 func _display_name_to_filename(display_name: String) -> String:
