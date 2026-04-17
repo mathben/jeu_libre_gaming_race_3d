@@ -10,6 +10,7 @@ func _ready() -> void:
 
 func _try_load_model() -> void:
 	if not vehicle_body:
+		print("[ModelLoader] No vehicle_body")
 		return
 
 	var car_name: String = ""
@@ -17,12 +18,15 @@ func _try_load_model() -> void:
 		car_name = _display_name_to_filename(GameState.selected_car_config.display_name)
 
 	if car_name.is_empty():
+		print("[ModelLoader] No car name found")
 		return
 
 	var model_path: String = "res://assets/models/%s.glb" % car_name
+	print("[ModelLoader] Looking for: ", model_path)
 
 	if not ResourceLoader.exists(model_path):
-		return  # No model file, keep CSG
+		print("[ModelLoader] File not found: ", model_path)
+		return
 
 	var model_scene: PackedScene = load(model_path)
 	if not model_scene:
