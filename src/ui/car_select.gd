@@ -53,7 +53,19 @@ func _build_ui() -> void:
 		hbox.add_child(card)
 		_cards.append(card)
 
-	# Start button
+	# Buttons row
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 20)
+	vbox.add_child(btn_row)
+
+	var garage_btn := Button.new()
+	garage_btn.text = "GARAGE"
+	garage_btn.custom_minimum_size = Vector2(200, 60)
+	garage_btn.add_theme_font_size_override("font_size", 24)
+	garage_btn.pressed.connect(_on_garage)
+	btn_row.add_child(garage_btn)
+
 	var btn := Button.new()
 	btn.text = "DÉMARRER"
 	btn.custom_minimum_size = Vector2(300, 60)
@@ -145,6 +157,10 @@ func _highlight_selected() -> void:
 			style.set_border_width_all(1)
 		style.set_corner_radius_all(8)
 		_cards[i].add_theme_stylebox_override("panel", style)
+
+func _on_garage() -> void:
+	GameState.selected_car_config = _configs[_selected]
+	get_tree().change_scene_to_file("res://src/ui/garage.tscn")
 
 func _on_start() -> void:
 	GameState.selected_car_config = _configs[_selected]

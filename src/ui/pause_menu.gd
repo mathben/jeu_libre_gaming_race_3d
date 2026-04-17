@@ -38,6 +38,13 @@ func _ready() -> void:
 	resume_btn.pressed.connect(_resume)
 	vbox.add_child(resume_btn)
 
+	var garage_btn := Button.new()
+	garage_btn.text = "GARAGE"
+	garage_btn.custom_minimum_size = Vector2(250, 50)
+	garage_btn.add_theme_font_size_override("font_size", 22)
+	garage_btn.pressed.connect(_open_garage)
+	vbox.add_child(garage_btn)
+
 	var restart_btn := Button.new()
 	restart_btn.text = "RECOMMENCER"
 	restart_btn.custom_minimum_size = Vector2(250, 50)
@@ -74,6 +81,22 @@ func _resume() -> void:
 func _restart() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+func _open_garage() -> void:
+	get_tree().paused = false
+	_active = false
+	_root.visible = false
+	# Open garage as overlay
+	var GarageScript: GDScript = load("res://src/ui/garage.gd")
+	var garage_layer := CanvasLayer.new()
+	garage_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().current_scene.add_child(garage_layer)
+	var garage := Control.new()
+	garage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	garage.set_script(GarageScript)
+	garage_layer.add_child(garage)
+	if GameState.selected_car_config:
+		garage.setup(GameState.selected_car_config, "pause")
 
 func _to_menu() -> void:
 	get_tree().paused = false
