@@ -35,3 +35,6 @@ gdextension/src/*.os
 
 # Exports
 exports/
+
+# Video recordings (saved in user://save, but also local save/)
+save/

@@ -56,6 +56,7 @@ func _ready() -> void:
 	controls.text += "X      Reset car\n"
 	controls.text += "5/F5   Toggle rain\n"
 	controls.text += "P/ESC  Pause menu\n"
+	controls.text += "8/F8   Record video\n"
 	controls.text += "PIT    Drive into pit zone"
 	_root.add_child(controls)
 

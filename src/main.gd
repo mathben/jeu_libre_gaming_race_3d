@@ -26,6 +26,7 @@ const WeatherScene = preload("res://src/weather/weather_system.gd")
 const TrackLimitsScene = preload("res://src/tracks/track_limits.gd")
 const GearDisplayScene = preload("res://src/ui/gear_display.gd")
 const NitroBarScene = preload("res://src/ui/nitro_bar.gd")
+const VideoRecorderScene = preload("res://src/ui/video_recorder.gd")
 const ControlsHelpScene = preload("res://src/ui/controls_help.gd")
 const GhostRecorderScene = preload("res://src/vehicles/ghost_recorder.gd")
 const DamageSystemScene = preload("res://src/vehicles/damage_system.gd")
@@ -286,6 +287,11 @@ func _ready() -> void:
 	var help := Control.new()
 	help.set_script(ControlsHelpScene)
 	help_layer.add_child(help)
+
+	# Video recorder (F8 or 8 to start/stop)
+	var recorder := CanvasLayer.new()
+	recorder.set_script(VideoRecorderScene)
+	add_child(recorder)
 
 	chase_cam.current = true
 	hood_cam.current = false
