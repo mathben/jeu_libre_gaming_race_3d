@@ -17,7 +17,7 @@ var garage_setups: Dictionary = {}  # car_name -> {prop: value}
 
 var master_volume: float = 1.0
 var fullscreen: bool = false
-var credits: int = 0
+var credits: int = 25000
 var unlocked_cars: Array = ["urbana_110", "strada_rs", "veloce_gt"]  # 3 starter cars
 
 const SAVE_PATH := "user://records.json"
