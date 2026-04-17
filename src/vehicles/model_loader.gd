@@ -9,8 +9,8 @@ func _ready() -> void:
 	call_deferred("_try_load_model")
 
 func _try_load_model() -> void:
-	if not vehicle_body:
-		print("[ModelLoader] No vehicle_body")
+	if not vehicle_body or not vehicle_body.is_inside_tree():
+		print("[ModelLoader] No vehicle_body or not in tree")
 		return
 
 	var car_name: String = ""

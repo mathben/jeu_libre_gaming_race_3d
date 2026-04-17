@@ -72,7 +72,7 @@ func _on_exit(body: Node3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	for body in _repairing:
-		if not is_instance_valid(body):
+		if not is_instance_valid(body) or not body.is_inside_tree():
 			continue
 		# Slow down in pit
 		var speed: float = body.get_linear_velocity().length() * 3.6
