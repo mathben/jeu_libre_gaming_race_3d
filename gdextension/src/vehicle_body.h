@@ -45,6 +45,9 @@ private:
     double arb_front_K = 5000.0;
     double arb_rear_K = 3000.0;
 
+    // Previous frame velocity for acceleration calc
+    Vector3 prev_velocity = Vector3();
+
     // Input state
     double input_throttle = 0.0;
     double input_brake = 0.0;
@@ -107,7 +110,7 @@ protected:
     static void _bind_methods();
 
     double engine_torque_at_rpm(double rpm) const;
-    void update_weight_distribution(double *loads) const;
+    void update_weight_distribution(double *loads, double delta);
     void update_engine(double dt);
 };
 

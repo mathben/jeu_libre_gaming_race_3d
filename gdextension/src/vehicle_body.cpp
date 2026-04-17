@@ -93,9 +93,9 @@ void VehicleBody::_ready() {
 }
 
 void VehicleBody::_physics_process(double delta) {
-    // 1. Weight distribution
+    // 1. Weight distribution (uses real acceleration)
     double loads[4];
-    update_weight_distribution(loads);
+    update_weight_distribution(loads, delta);
 
     // 2. Engine
     update_engine(delta);
@@ -238,15 +238,18 @@ double VehicleBody::engine_torque_at_rpm(double rpm) const {
     return engine_max_torque * (1.0 - normalized * normalized * 0.4);
 }
 
-void VehicleBody::update_weight_distribution(double *loads) const {
+void VehicleBody::update_weight_distribution(double *loads, double delta) {
     double total_weight = get_mass() * 9.81;
     Vector3 velocity = get_linear_velocity();
     Transform3D t = get_global_transform();
-    Vector3 local_vel = t.basis.xform_inv(velocity);
 
-    // Estimate accelerations from velocity change (simplified)
-    double accel_long = 0.0; // Would need previous velocity for proper calc
-    double accel_lat = 0.0;
+    // Real acceleration from velocity delta
+    Vector3 accel_vec = (velocity - prev_velocity) / std::max(delta, 0.001);
+    prev_velocity = velocity;
+    Vector3 fwd_dir = -t.basis.get_column(2);
+    Vector3 right_dir = t.basis.get_column(0);
+    double accel_long = accel_vec.dot(fwd_dir);
+    double accel_lat = accel_vec.dot(right_dir);
 
     double long_transfer = (get_mass() * accel_long * cg_height) / wheelbase;
     double lat_transfer = (get_mass() * accel_lat * cg_height) / front_track;
