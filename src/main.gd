@@ -97,14 +97,10 @@ func _ready() -> void:
 	pos_display.position = Vector2(1750, 20)
 	minimap_layer.add_child(pos_display)
 
-	# Rearview mirror (top-center)
-	var rearview := Control.new()
-	rearview.set_script(RearviewScene)
-	rearview.vehicle_body = vehicle
-	rearview.position = Vector2(800, 10)
-	minimap_layer.add_child(rearview)
+	# Rearview mirror disabled — SubViewport crashes Vulkan on Intel iGPU
+	# TODO: re-enable on dedicated GPUs
 
-	# Checkpoint direction arrow (below rearview)
+	# Checkpoint direction arrow
 	var arrow := Control.new()
 	arrow.set_script(CheckpointArrowScene)
 	arrow.vehicle_body = vehicle
