@@ -350,9 +350,8 @@ func _on_race_finished(total_time: float) -> void:
 	var results := CanvasLayer.new()
 	results.set_script(RaceResultsScene)
 	add_child(results)
-	var top_spd: float = _peak_speed if "_peak_speed" in self else 0.0
 	var dmg: float = _damage_system.get_damage_percent() if _damage_system and _damage_system.has_method("get_damage_percent") else 0.0
-	results.set_extra_stats(vehicle.get_speed_kmh(), dmg)
+	results.set_extra_stats(0.0, dmg)
 	results.show_results(_lap_times, checkpoint_system.best_lap_time, total_time)
 
 func _input(event: InputEvent) -> void:
