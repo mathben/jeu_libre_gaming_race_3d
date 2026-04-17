@@ -65,6 +65,7 @@ public:
     ~VehicleBody();
 
     void _ready() override;
+    void _deferred_init();
     void _physics_process(double delta) override;
 
     // Input setters (called by GDScript controller)

@@ -78,6 +78,12 @@ void VehicleBody::_bind_methods() {
 }
 
 void VehicleBody::_ready() {
+    // Disable physics until next frame (avoids is_inside_tree errors)
+    set_physics_process(false);
+    callable_mp(this, &VehicleBody::_deferred_init).call_deferred();
+}
+
+void VehicleBody::_deferred_init() {
     // Find wheel children by name convention
     wheels[0] = Object::cast_to<Wheel>(find_child("WheelFL"));
     wheels[1] = Object::cast_to<Wheel>(find_child("WheelFR"));
@@ -91,6 +97,7 @@ void VehicleBody::_ready() {
             }
         }
     }
+    set_physics_process(true);
 }
 
 void VehicleBody::_physics_process(double delta) {
