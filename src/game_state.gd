@@ -17,7 +17,17 @@ var garage_setups: Dictionary = {}  # car_name -> {prop: value}
 
 var master_volume: float = 1.0
 var fullscreen: bool = false
+var font_size_index: int = 2    # 0=très petit, 1=petit, 2=normal, 3=grand, 4=très grand
+var theme_index: int = 0        # 0=sombre, 1=nuit bleue, 2=clair, 3=sépia
 var credits: int = 25000
+
+const FONT_SCALES: Array[float] = [0.6, 0.8, 1.0, 1.3, 1.6]
+const THEMES: Array[Dictionary] = [
+	{"name": "Sombre", "bg": Color(0.05, 0.05, 0.1, 1), "text": Color(0.9, 0.9, 0.95, 1), "accent": Color(0.3, 0.5, 1.0, 1), "panel": Color(0.12, 0.12, 0.16, 1)},
+	{"name": "Nuit bleue", "bg": Color(0.02, 0.05, 0.15, 1), "text": Color(0.7, 0.8, 1.0, 1), "accent": Color(0.2, 0.6, 1.0, 1), "panel": Color(0.06, 0.1, 0.22, 1)},
+	{"name": "Clair", "bg": Color(0.9, 0.9, 0.92, 1), "text": Color(0.1, 0.1, 0.15, 1), "accent": Color(0.1, 0.3, 0.7, 1), "panel": Color(0.82, 0.82, 0.85, 1)},
+	{"name": "Sépia", "bg": Color(0.25, 0.2, 0.15, 1), "text": Color(0.9, 0.85, 0.75, 1), "accent": Color(0.8, 0.6, 0.2, 1), "panel": Color(0.2, 0.16, 0.12, 1)},
+]
 var unlocked_cars: Array = ["urbana_110", "strada_rs", "veloce_gt"]  # 3 starter cars
 
 const SAVE_PATH := "user://records.json"
@@ -45,6 +55,7 @@ func _ready() -> void:
 	_load_setups()
 	_load_options()
 	_load_progress()
+	apply_theme()
 
 func save_lap_record(track: String, lap_time: float) -> void:
 	if track not in best_lap_records or lap_time < best_lap_records[track]:
@@ -132,8 +143,30 @@ func _load_progress() -> void:
 			if car not in unlocked_cars:
 				unlocked_cars.append(car)
 
+func apply_font_size() -> void:
+	var scale: float = FONT_SCALES[clampi(font_size_index, 0, FONT_SCALES.size() - 1)]
+	# Set default font size on the root viewport
+	var base: int = int(16 * scale)
+	get_tree().root.add_theme_font_size_override("font_size", base)
+
+func apply_theme() -> void:
+	var t: Dictionary = THEMES[clampi(theme_index, 0, THEMES.size() - 1)]
+	# Store for scripts to read
+	set_meta("theme_bg", t["bg"])
+	set_meta("theme_text", t["text"])
+	set_meta("theme_accent", t["accent"])
+	set_meta("theme_panel", t["panel"])
+
+func get_theme_color(key: String) -> Color:
+	if has_meta("theme_" + key):
+		return get_meta("theme_" + key)
+	return Color.WHITE if key == "text" else Color(0.1, 0.1, 0.1, 1)
+
 func save_options() -> void:
-	var data := {"volume": master_volume, "fullscreen": fullscreen}
+	var data := {
+		"volume": master_volume, "fullscreen": fullscreen,
+		"font_size": font_size_index, "theme": theme_index
+	}
 	var file := FileAccess.open(OPTIONS_PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
@@ -149,6 +182,8 @@ func _load_options() -> void:
 		var data: Dictionary = json.data
 		master_volume = data.get("volume", 1.0)
 		fullscreen = data.get("fullscreen", false)
+		font_size_index = int(data.get("font_size", 2))
+		theme_index = int(data.get("theme", 0))
 		# Apply
 		AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))
 		if fullscreen:

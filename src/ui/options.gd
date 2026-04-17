@@ -104,6 +104,49 @@ func _ready() -> void:
 	_master_vol_slider.value_changed.connect(_on_master_volume)
 	mvol_hbox.add_child(_master_vol_slider)
 
+	var sep3 := HSeparator.new()
+	vbox.add_child(sep3)
+
+	# Interface section
+	_add_section_title(vbox, "INTERFACE")
+
+	# Font size
+	var font_hbox := HBoxContainer.new()
+	font_hbox.add_theme_constant_override("separation", 15)
+	vbox.add_child(font_hbox)
+	var font_lbl := Label.new()
+	font_lbl.text = "Taille texte"
+	font_lbl.add_theme_font_size_override("font_size", 18)
+	font_lbl.custom_minimum_size = Vector2(200, 0)
+	font_hbox.add_child(font_lbl)
+	var font_sizes: Array[String] = ["Très petit", "Petit", "Normal", "Grand", "Très grand"]
+	var _font_option := OptionButton.new()
+	_font_option.custom_minimum_size = Vector2(200, 0)
+	for i in range(font_sizes.size()):
+		_font_option.add_item(font_sizes[i], i)
+	_font_option.selected = GameState.font_size_index
+	_font_option.item_selected.connect(_on_font_size)
+	font_hbox.add_child(_font_option)
+
+	# Theme
+	var theme_hbox := HBoxContainer.new()
+	theme_hbox.add_theme_constant_override("separation", 15)
+	vbox.add_child(theme_hbox)
+	var theme_lbl := Label.new()
+	theme_lbl.text = "Thème couleur"
+	theme_lbl.add_theme_font_size_override("font_size", 18)
+	theme_lbl.custom_minimum_size = Vector2(200, 0)
+	theme_hbox.add_child(theme_lbl)
+
+	var themes: Array[String] = ["Sombre", "Nuit bleue", "Clair", "Sépia"]
+	var _theme_option := OptionButton.new()
+	_theme_option.custom_minimum_size = Vector2(200, 0)
+	for i in range(themes.size()):
+		_theme_option.add_item(themes[i], i)
+	_theme_option.selected = GameState.theme_index
+	_theme_option.item_selected.connect(_on_theme)
+	theme_hbox.add_child(_theme_option)
+
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 30)
 	vbox.add_child(spacer)
@@ -144,4 +187,14 @@ func _on_resolution(idx: int) -> void:
 func _on_master_volume(val: float) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(val))
 	GameState.master_volume = val
+	GameState.save_options()
+
+func _on_font_size(idx: int) -> void:
+	GameState.font_size_index = idx
+	GameState.apply_font_size()
+	GameState.save_options()
+
+func _on_theme(idx: int) -> void:
+	GameState.theme_index = idx
+	GameState.apply_theme()
 	GameState.save_options()
