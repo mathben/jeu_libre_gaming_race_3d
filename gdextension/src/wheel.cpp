@@ -125,6 +125,13 @@ void Wheel::update_physics(
     // Tire forces (Pacejka)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
+    // Fade forces at low speed to prevent oscillation
+    if (speed < 5.0) {
+        double fade = speed / 5.0;  // 0 at standstill, 1 at 5 m/s (18 km/h)
+        fx *= fade;
+        fy *= fade;
+    }
+
     // DEBUG lateral forces when turning
     static int _ldbg = 0;
     if (++_ldbg % 240 == 0 && std::abs(sy) > 0.01 && is_inside_tree()) {
