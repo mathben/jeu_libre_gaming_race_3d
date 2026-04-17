@@ -52,6 +52,15 @@ func _ready() -> void:
 	controls_btn.pressed.connect(_show_controls)
 	vbox.add_child(controls_btn)
 
+	var rec_btn := Button.new()
+	rec_btn.text = "● ENREGISTRER VIDÉO"
+	rec_btn.custom_minimum_size = Vector2(250, 50)
+	rec_btn.add_theme_font_size_override("font_size", 22)
+	rec_btn.add_theme_color_override("font_color", Color.RED)
+	rec_btn.pressed.connect(_toggle_recording)
+	vbox.add_child(rec_btn)
+	set_meta("rec_btn", rec_btn)
+
 	var restart_btn := Button.new()
 	restart_btn.text = "RECOMMENCER"
 	restart_btn.custom_minimum_size = Vector2(250, 50)
@@ -104,6 +113,31 @@ func _open_garage() -> void:
 	garage_layer.add_child(garage)
 	if GameState.selected_car_config:
 		garage.setup(GameState.selected_car_config, "pause")
+
+func _toggle_recording() -> void:
+	# Find video recorder in scene
+	var scene := get_tree().current_scene
+	for child in scene.get_children():
+		if child.has_method("_start_recording"):
+			if child._recording:
+				child._stop_recording()
+				get_meta("rec_btn").text = "● ENREGISTRER VIDÉO"
+				get_meta("rec_btn").add_theme_color_override("font_color", Color.RED)
+			else:
+				child._start_recording()
+				get_meta("rec_btn").text = "■ ARRÊTER ENREGISTREMENT"
+				get_meta("rec_btn").add_theme_color_override("font_color", Color.GREEN)
+			_resume()
+			return
+	# Recorder not found — try CanvasLayer children
+	for child in scene.get_children():
+		if child is CanvasLayer and child.has_method("_start_recording"):
+			if child._recording:
+				child._stop_recording()
+			else:
+				child._start_recording()
+			_resume()
+			return
 
 func _show_controls() -> void:
 	# Hide pause menu, show controls overlay
