@@ -15,7 +15,8 @@ func _ready() -> void:
 	if not vehicle_body:
 		push_error("VehicleController must be child of VehicleBody")
 		return
-	_apply_config()
+	# Defer apply so VehicleBody._ready() finds wheels first
+	call_deferred("_apply_config")
 
 func _apply_config() -> void:
 	if not config or not vehicle_body:

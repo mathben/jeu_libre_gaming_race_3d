@@ -84,6 +84,9 @@ void VehicleBody::_ready() {
     wheels[2] = Object::cast_to<Wheel>(find_child("WheelRL"));
     wheels[3] = Object::cast_to<Wheel>(find_child("WheelRR"));
 
+    // DON'T pass tire_model here — Controller._ready() already called
+    // _apply_config() before we found the wheels. The tire_model member
+    // is already set to the correct config. Pass it now that wheels exist.
     if (tire_model.is_valid()) {
         for (int i = 0; i < 4; i++) {
             if (wheels[i]) {
