@@ -229,8 +229,8 @@ func _ready() -> void:
 	# Track all cars for position
 	var all_cars: Array = [vehicle]
 
-	# AI opponents (all tracks)
-	if true:
+	# AI opponents (race mode only)
+	if GameState.game_mode == 0:
 		_ai_spawner = Node.new()
 		_ai_spawner.set_script(AISpawnerScript)
 		add_child(_ai_spawner)

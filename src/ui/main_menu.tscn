@@ -39,6 +39,12 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 50)
 text = "COURSE RAPIDE"
 
+[node name="TimeTrialButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+text = "TIME TRIAL"
+
 [node name="RecordsButton" type="Button" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2

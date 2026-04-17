@@ -57,7 +57,8 @@ func _process(_delta: float) -> void:
 			time_label.text = _format_time(checkpoint_system.best_lap_time)
 			best_time_label.text = "BEST: %s  [ESC] Menu" % _format_time(checkpoint_system.best_lap_time)
 		else:
-			lap_label.text = "LAP %d/%d" % [checkpoint_system.current_lap + 1, checkpoint_system.total_laps]
+			var mode_prefix: String = "TT " if GameState.game_mode == 1 else ""
+			lap_label.text = "%sLAP %d/%d" % [mode_prefix, checkpoint_system.current_lap + 1, checkpoint_system.total_laps]
 			time_label.text = _format_time(checkpoint_system.get_current_time())
 			if checkpoint_system.best_lap_time > 0:
 				best_time_label.text = "BEST: %s" % _format_time(checkpoint_system.best_lap_time)

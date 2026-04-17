@@ -22,7 +22,17 @@ func setup(config: Resource, return_to: String) -> void:
 	_config = config
 	_return_scene = return_to
 	_save_original()
+	_load_saved_setup()
 	_build_ui()
+
+func _load_saved_setup() -> void:
+	var car_name: String = _config.display_name if "display_name" in _config else ""
+	if car_name.is_empty():
+		return
+	var setup: Dictionary = GameState.get_car_setup(car_name)
+	for prop in setup:
+		if prop in _config:
+			_config.set(prop, setup[prop])
 
 func _save_original() -> void:
 	for prop in ["suspension_stiffness", "suspension_damping", "suspension_rest_length",
@@ -237,6 +247,9 @@ func _reset_defaults() -> void:
 	_stats.update_bars()
 
 func _apply_and_return() -> void:
+	# Save setup to disk
+	_save_setup()
+
 	if _return_scene == "pause":
 		# Return to game — re-apply config to vehicle
 		var scene := get_tree().current_scene
@@ -249,3 +262,15 @@ func _apply_and_return() -> void:
 		get_parent().queue_free()
 	else:
 		get_tree().change_scene_to_file(_return_scene)
+
+func _save_setup() -> void:
+	var car_name: String = _config.display_name if "display_name" in _config else "unknown"
+	var setup: Dictionary = {}
+	for prop in ["suspension_stiffness", "suspension_damping", "suspension_rest_length",
+		"arb_front", "arb_rear", "tire_D", "tire_B", "downforce_coefficient",
+		"frontal_area", "drag_coefficient", "final_drive_ratio",
+		"max_brake_torque", "brake_bias", "diff_slip_max", "diff_lock_tq",
+		"mass", "cg_height", "front_weight_ratio"]:
+		if prop in _config:
+			setup[prop] = _config.get(prop)
+	GameState.save_car_setup(car_name, setup)

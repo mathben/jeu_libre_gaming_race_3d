@@ -10,6 +10,7 @@ func _ready() -> void:
 	move_child(bg, 0)  # behind everything
 
 	%PlayButton.pressed.connect(_on_play)
+	%TimeTrialButton.pressed.connect(_on_time_trial)
 	%RecordsButton.pressed.connect(_on_records)
 	%QuitButton.pressed.connect(_on_quit)
 
@@ -33,6 +34,11 @@ func _ready() -> void:
 	add_child(ver)
 
 func _on_play() -> void:
+	GameState.game_mode = 0  # race
+	get_tree().change_scene_to_file("res://src/ui/car_select.tscn")
+
+func _on_time_trial() -> void:
+	GameState.game_mode = 1  # time trial
 	get_tree().change_scene_to_file("res://src/ui/car_select.tscn")
 
 func _on_records() -> void:
