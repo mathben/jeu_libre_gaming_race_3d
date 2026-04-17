@@ -131,16 +131,6 @@ void Wheel::update_physics(
     fx *= thermal.grip_factor;
     fy *= thermal.grip_factor;
 
-    // DEBUG wheel forces
-    static int _wdbg = 0;
-    if (++_wdbg % 480 == 0 && throttle_torque > 10.0) {
-        godot::UtilityFunctions::print(
-            "WHEEL: Fz=", vertical_load, " sx=", sx, " sy=", sy,
-            " fx=", fx, " fy=", fy, " grip=", thermal.grip_factor,
-            " T=", thermal.T - 273.15, " wear=", thermal.wear * 100
-        );
-    }
-
     // Force relaxation (Speed Dreams: FLOAT_RELAXATION2, rate=50 → 50% smoothing)
     double relax = 0.5;
     double raw_fx = fx;

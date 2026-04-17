@@ -110,18 +110,6 @@ void VehicleBody::_physics_process(double delta) {
     double spin_right = wheels[3] ? wheels[3]->get_angular_velocity() : 0.0;
     rear_diff.update(drive_torque, spin_left, spin_right, torque_left, torque_right);
 
-    // DEBUG: print physics state every second
-    static int _dbg_frame = 0;
-    if (++_dbg_frame % 120 == 0 && input_throttle > 0.1) {
-        double spd = get_linear_velocity().length() * 3.6;
-        godot::UtilityFunctions::print(
-            "SPD:", spd, " RPM:", engine_rpm, " GEAR:", current_gear,
-            " TQ:", drive_torque, " MASS:", get_mass(),
-            " LOAD_RL:", loads[2], " LOAD_RR:", loads[3],
-            " THR:", input_throttle
-        );
-    }
-
     // 4. Brake torque
     double front_brake = max_brake_torque * input_brake * brake_bias * 0.5;
     double rear_brake = max_brake_torque * input_brake * (1.0 - brake_bias) * 0.5;
@@ -298,8 +286,8 @@ void VehicleBody::update_engine(double dt) {
     int max_gear = gear_ratios.size() - 1;
     while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
 
-    double shift_up_rpm = engine_max_rpm * 0.80;
-    double shift_down_rpm = engine_max_rpm * 0.30;
+    double shift_up_rpm = engine_max_rpm * 0.70;
+    double shift_down_rpm = engine_max_rpm * 0.25;
 
     // Use engine_rpm which is already clamped
     if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
