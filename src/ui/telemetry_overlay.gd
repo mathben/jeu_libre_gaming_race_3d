@@ -55,7 +55,8 @@ func _ready() -> void:
 	controls.text += "N/SPC  Nitro boost\n"
 	controls.text += "X      Reset car\n"
 	controls.text += "5/F5   Toggle rain\n"
-	controls.text += "P/ESC  Pause menu"
+	controls.text += "P/ESC  Pause menu\n"
+	controls.text += "PIT    Drive into pit zone"
 	_root.add_child(controls)
 
 func _input(event: InputEvent) -> void:

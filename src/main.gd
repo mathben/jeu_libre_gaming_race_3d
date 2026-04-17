@@ -29,6 +29,7 @@ const ControlsHelpScene = preload("res://src/ui/controls_help.gd")
 const GhostRecorderScene = preload("res://src/vehicles/ghost_recorder.gd")
 const DamageSystemScene = preload("res://src/vehicles/damage_system.gd")
 const DamageBarScene = preload("res://src/ui/damage_bar.gd")
+const PitStopScene = preload("res://src/tracks/pit_stop.gd")
 
 @onready var vehicle: VehicleBody = $VehicleBody
 @onready var hud: RaceHUD = $HUD
@@ -202,6 +203,12 @@ func _ready() -> void:
 	_damage_system.set_script(DamageSystemScene)
 	_damage_system.vehicle_body = vehicle
 	add_child(_damage_system)
+
+	# Pit stop (placed near start line on oval track)
+	var pit := Node3D.new()
+	pit.set_script(PitStopScene)
+	add_child(pit)
+	pit.setup(Vector3(-12, 0, -10))  # beside start line
 
 	# Weather (F5 to toggle rain)
 	var weather := Node3D.new()

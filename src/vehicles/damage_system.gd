@@ -6,6 +6,8 @@ var vehicle_body: VehicleBody
 var damage: float = 0.0          # 0-100%
 var _last_speed: float = 0.0
 var _cooldown: float = 0.0
+var _original_color: Color = Color.WHITE
+var _color_saved: bool = false
 
 # Damage effects
 var engine_penalty: float = 1.0   # multiplied to throttle
@@ -33,6 +35,18 @@ func _update_penalties() -> void:
 	engine_penalty = 1.0 - d * 0.4       # up to 40% power loss
 	grip_penalty = 1.0 - d * 0.2         # up to 20% grip loss
 	steering_penalty = 1.0 - d * 0.15    # up to 15% steering loss
+	_update_visual(d)
+
+func _update_visual(d: float) -> void:
+	if not vehicle_body:
+		return
+	var body_mesh := vehicle_body.get_node_or_null("BodyMesh")
+	if not body_mesh or not body_mesh is CSGShape3D or not body_mesh.material:
+		return
+	if not _color_saved:
+		_original_color = body_mesh.material.albedo_color
+		_color_saved = true
+	body_mesh.material.albedo_color = _original_color.lerp(Color(0.1, 0.1, 0.1), d * 0.5)
 
 func get_damage_percent() -> float:
 	return damage

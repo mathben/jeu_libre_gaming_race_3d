@@ -7,10 +7,16 @@ var _root: Control
 
 var _top_speed: float = 0.0
 var _damage: float = 0.0
+var _final_position: int = 0
+var _total_racers: int = 0
 
 func set_extra_stats(top_speed: float, damage: float) -> void:
 	_top_speed = top_speed
 	_damage = damage
+
+func set_position(pos: int, total: int) -> void:
+	_final_position = pos
+	_total_racers = total
 
 func show_results(lap_times: Array, best_time: float, total_time: float) -> void:
 	_root = Control.new()
@@ -31,11 +37,25 @@ func show_results(lap_times: Array, best_time: float, total_time: float) -> void
 	_root.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "COURSE TERMINÉE"
+	if _final_position == 1:
+		title.text = "VICTOIRE!"
+		title.add_theme_color_override("font_color", Color.GOLD)
+	elif _final_position > 0:
+		title.text = "%de PLACE" % _final_position
+		title.add_theme_color_override("font_color", Color.WHITE)
+	else:
+		title.text = "COURSE TERMINÉE"
+		title.add_theme_color_override("font_color", Color.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", Color.GOLD)
 	vbox.add_child(title)
+
+	if _final_position > 0:
+		var pos_lbl := Label.new()
+		pos_lbl.text = "Position: %d/%d" % [_final_position, _total_racers]
+		pos_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pos_lbl.add_theme_font_size_override("font_size", 22)
+		vbox.add_child(pos_lbl)
 
 	var sep := HSeparator.new()
 	vbox.add_child(sep)
