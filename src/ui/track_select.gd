@@ -7,6 +7,7 @@ const TRACKS: Array[Dictionary] = [
 	{"name": "Circuit Serpent", "scene": "res://src/tracks/serpent_track.tscn", "desc": "S-curves et épingle — virages techniques"},
 	{"name": "Circuit Colline", "scene": "res://src/tracks/colline_track.tscn", "desc": "Figure-8 avec virages larges — rapide et fluide"},
 	{"name": "Circuit Côtier", "scene": "res://src/tracks/coastal_track.tscn", "desc": "Long circuit rapide avec chicane et vue mer"},
+	{"name": "Dragstrip 80km", "scene": "res://src/tracks/dragstrip_track.tscn", "desc": "Ligne droite 80 km — test de vitesse max!"},
 ]
 
 var _selected: int = 0

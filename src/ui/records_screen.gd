@@ -31,6 +31,7 @@ func _ready() -> void:
 		"res://src/tracks/serpent_track.tscn": "Circuit Serpent",
 		"res://src/tracks/colline_track.tscn": "Circuit Colline",
 		"res://src/tracks/coastal_track.tscn": "Circuit Côtier",
+		"res://src/tracks/dragstrip_track.tscn": "Dragstrip 80km",
 	}
 
 	var has_records: bool = false
