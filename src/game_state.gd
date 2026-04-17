@@ -17,15 +17,34 @@ var garage_setups: Dictionary = {}  # car_name -> {prop: value}
 
 var master_volume: float = 1.0
 var fullscreen: bool = false
+var credits: int = 0
+var unlocked_cars: Array = ["urbana_110", "strada_rs", "veloce_gt"]  # 3 starter cars
 
 const SAVE_PATH := "user://records.json"
 const SETUP_PATH := "user://setups.json"
 const OPTIONS_PATH := "user://options.json"
+const PROGRESS_PATH := "user://progress.json"
+
+# Car unlock prices
+const CAR_PRICES: Dictionary = {
+	"urbana_110": 0,       # free starter
+	"strada_rs": 0,        # free starter
+	"veloce_gt": 0,        # free starter
+	"furio_500": 5000,
+	"apex_proto": 12000,
+	"nemesis_gt3": 8000,
+	"vortex_rs": 15000,
+	"turismo_ev": 25000,
+}
+
+# Credits earned per position
+const RACE_REWARDS: Array[int] = [3000, 2000, 1500, 1000, 800, 600, 400, 200]
 
 func _ready() -> void:
 	_load_records()
 	_load_setups()
 	_load_options()
+	_load_progress()
 
 func save_lap_record(track: String, lap_time: float) -> void:
 	if track not in best_lap_records or lap_time < best_lap_records[track]:
@@ -67,6 +86,51 @@ func _load_setups() -> void:
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) == OK:
 		garage_setups = json.data
+
+func earn_credits(amount: int) -> void:
+	credits += amount
+	_save_progress()
+
+func try_unlock_car(car_name: String) -> bool:
+	var filename: String = car_name.to_lower().replace(" ", "_")
+	if filename in unlocked_cars:
+		return true  # already unlocked
+	var price: int = CAR_PRICES.get(filename, 99999)
+	if credits >= price:
+		credits -= price
+		unlocked_cars.append(filename)
+		_save_progress()
+		return true
+	return false
+
+func is_car_unlocked(car_name: String) -> bool:
+	var filename: String = car_name.to_lower().replace(" ", "_")
+	return filename in unlocked_cars
+
+func get_car_price(car_name: String) -> int:
+	var filename: String = car_name.to_lower().replace(" ", "_")
+	return CAR_PRICES.get(filename, 0)
+
+func _save_progress() -> void:
+	var data := {"credits": credits, "unlocked": unlocked_cars}
+	var file := FileAccess.open(PROGRESS_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data))
+
+func _load_progress() -> void:
+	if not FileAccess.file_exists(PROGRESS_PATH):
+		return
+	var file := FileAccess.open(PROGRESS_PATH, FileAccess.READ)
+	if not file:
+		return
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) == OK:
+		var data: Dictionary = json.data
+		credits = int(data.get("credits", 0))
+		var loaded: Array = data.get("unlocked", [])
+		for car in loaded:
+			if car not in unlocked_cars:
+				unlocked_cars.append(car)
 
 func save_options() -> void:
 	var data := {"volume": master_volume, "fullscreen": fullscreen}

@@ -42,6 +42,15 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 42)
 	vbox.add_child(title)
 
+	# Credits display
+	var credits_lbl := Label.new()
+	credits_lbl.text = "Crédits: %d $" % GameState.credits
+	credits_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credits_lbl.add_theme_font_size_override("font_size", 20)
+	credits_lbl.add_theme_color_override("font_color", Color.GOLD)
+	vbox.add_child(credits_lbl)
+	set_meta("credits_label", credits_lbl)
+
 	# Cards row
 	var hbox := HBoxContainer.new()
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -116,6 +125,17 @@ func _create_card(index: int, config: VehicleConfig) -> PanelContainer:
 	_add_stat(vbox, "Pneus", config.tire_type)
 	_add_stat(vbox, "Steering", "%.0f°" % rad_to_deg(config.max_steer_angle))
 
+	# Locked/price indicator
+	var unlocked: bool = GameState.is_car_unlocked(config.display_name)
+	var price: int = GameState.get_car_price(config.display_name)
+	if not unlocked:
+		var lock_lbl := Label.new()
+		lock_lbl.text = "VERROUILLÉ — %d $" % price
+		lock_lbl.add_theme_font_size_override("font_size", 13)
+		lock_lbl.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+		lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vbox.add_child(lock_lbl)
+
 	# Click handler
 	panel.gui_input.connect(_on_card_input.bind(index))
 	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -159,13 +179,24 @@ func _highlight_selected() -> void:
 		_cards[i].add_theme_stylebox_override("panel", style)
 
 func _on_garage() -> void:
-	GameState.selected_car_config = _configs[_selected]
+	var config: Resource = _configs[_selected]
+	if not GameState.is_car_unlocked(config.display_name):
+		_try_buy(config)
+		return
+	GameState.selected_car_config = config
 	get_tree().change_scene_to_file("res://src/ui/garage.tscn")
 
 func _on_start() -> void:
-	GameState.selected_car_config = _configs[_selected]
+	var config: Resource = _configs[_selected]
+	if not GameState.is_car_unlocked(config.display_name):
+		_try_buy(config)
+		return
+	GameState.selected_car_config = config
 	if GameState.game_mode == 2:
-		# Championship: skip track select, go directly to race
 		get_tree().change_scene_to_file("res://scenes/race.tscn")
 	else:
 		get_tree().change_scene_to_file("res://src/ui/track_select.tscn")
+
+func _try_buy(config: Resource) -> void:
+	if GameState.try_unlock_car(config.display_name):
+		get_tree().change_scene_to_file("res://src/ui/car_select.tscn")  # refresh

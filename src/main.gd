@@ -144,6 +144,8 @@ func _ready() -> void:
 	var engine_snd := $EngineSound
 	if engine_snd:
 		engine_snd.vehicle_body = vehicle
+		if GameState.selected_car_config and "display_name" in GameState.selected_car_config:
+			engine_snd.set_engine_type(GameState.selected_car_config.display_name)
 	var tire_snd := $TireScreech
 	if tire_snd:
 		tire_snd.vehicle_body = vehicle
@@ -354,6 +356,11 @@ func _show_notification(text: String, color: Color) -> void:
 
 func _on_race_finished(total_time: float) -> void:
 	GameState.race_active = false
+
+	# Earn credits based on position (simplified: 1st place for now)
+	var reward: int = GameState.RACE_REWARDS[0] if GameState.RACE_REWARDS.size() > 0 else 1000
+	GameState.earn_credits(reward)
+	_show_notification("+%d $ crédits!" % reward, Color.GOLD)
 
 	# Championship: award points and advance
 	if GameState.game_mode == 2:
