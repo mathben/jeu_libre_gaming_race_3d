@@ -91,7 +91,9 @@ func _physics_process(delta: float) -> void:
 			else:
 				break
 
-		_ghost_car.global_position = frame["pos"] + Vector3(0, 0.15, 0)
-		_ghost_car.global_rotation = frame["rot"]
-		_ghost_cabin.global_position = frame["pos"] + Vector3(0, 0.45, -0.3)
-		_ghost_cabin.global_rotation = frame["rot"]
+		if _ghost_car.is_inside_tree():
+			_ghost_car.global_position = frame["pos"] + Vector3(0, 0.15, 0)
+			_ghost_car.global_rotation = frame["rot"]
+		if _ghost_cabin.is_inside_tree():
+			_ghost_cabin.global_position = frame["pos"] + Vector3(0, 0.45, -0.3)
+			_ghost_cabin.global_rotation = frame["rot"]
