@@ -7,7 +7,7 @@ Jeu de course automobile simulation 3D open-source, inspiré Gran Turismo. Physi
 ## Technologies
 
 - **Moteur :** Godot 4.4 (MIT)
-- **Gameplay :** GDScript (47 scripts)
+- **Gameplay :** GDScript (59 scripts)
 - **Physique véhicule :** C++ via GDExtension — Pacejka + load sensitivity, 120 Hz
 - **Physique source :** Port de Speed Dreams simuv5 (GPL)
 - **Plateformes :** Linux, Windows, macOS
@@ -41,6 +41,7 @@ cd jeu_libre_gaming_race_3d
 - **Ovale Test** — 2 lignes droites, 2 virages, avec IA et décors
 - **Circuit Serpent** — S-curves et épingle, virages techniques
 - **Circuit Colline** — Figure-8, virages larges et rapides
+- **Circuit Côtier** — Long circuit rapide avec chicane et vue mer
 
 ### Physique (Speed Dreams)
 - Pneus Pacejka Magic Formula avec load sensitivity
@@ -50,28 +51,37 @@ cd jeu_libre_gaming_race_3d
 - Traction control, rolling resistance, self-aligning torque
 - Voir [docs/physics.md](docs/physics.md) pour détails complets
 
+### Modes de jeu
+- **Course Rapide** — 1-20 tours contre 3 IA, difficulté réglable
+- **Championnat** — 4 courses sur tous les circuits, système de points (25/18/15/12)
+- **Time Trial** — Solo chrono, ghost car du meilleur tour
+
 ### Gameplay
-- Course 1-20 tours avec countdown 3-2-1-GO
+- Countdown 3-2-1-GO avec grille de départ
 - 3 adversaires IA avec personnalités (agressivité, consistance)
 - Difficulté IA : Facile / Normal / Difficile
-- Nitro boost (N/Space)
+- Nitro boost (N/Space) avec barre de charge
 - Ghost car du meilleur tour
 - Records sauvegardés par circuit
-- Marche arrière automatique
-- Reset voiture (X)
-- Météo : pluie (F5) réduit le grip de 45%
+- Garage complet (7 onglets, 20+ paramètres, barres de stats)
+- Pit stop pour réparer les dégâts
+- Système de dégâts (moteur, grip, direction)
+- Marche arrière automatique, reset voiture (X)
+- Météo : pluie (5/F5) réduit le grip de 45%
+- Sélecteur de couleur carrosserie
 
 ### HUD
 - Speedomètre à aiguille + digital
 - Tachymètre avec couleur RPM (vert/jaune/rouge)
 - Mini-carte avec position voiture
-- Rétroviseur (SubViewport)
 - Leaderboard live (position de chaque voiture)
 - Flèche directionnelle vers le prochain checkpoint
 - Compteur de tours, chrono, meilleur tour, delta temps
 - Barre de nitro
 - Indicateur de rapport (flash rouge au redline)
 - Notifications : nouveau tour, dernier tour, meilleur tour, mauvais sens
+- Barre de dégâts (vert/jaune/rouge)
+- Chrono 0-100 / 0-200 km/h automatique
 
 ### Audio
 - Son moteur procédural (pitch = RPM)
@@ -86,8 +96,10 @@ cd jeu_libre_gaming_race_3d
 - Traces de pneus au sol
 - Kerbs rouge/blanc + ligne de départ damier
 - Arbres et barrières en béton
-- Ciel procédural
+- Ciel bleu avec éclairage ambiant
 - Caméra dynamique (FOV, pull-back, shake à haute vitesse)
+- Pit stop orange avec marquage "PIT"
+- Dégâts visuels : carrosserie noircit progressivement
 
 ## Contrôles
 
@@ -116,8 +128,8 @@ cd jeu_libre_gaming_race_3d
 │   ├── audio/            # Son moteur, pneus, vent, collision
 │   ├── camera/           # Chase camera, hood camera
 │   ├── tracks/           # 3 circuits, kerbs, scenery, checkpoints, météo
-│   ├── ui/               # HUD, menus, telemetry, speedomètre, minimap
-│   ├── vehicles/         # Contrôleur, ghost, particules, phares
+│   ├── ui/               # HUD, menus, garage, telemetry, speedomètre, minimap, options
+│   ├── vehicles/         # Contrôleur, ghost, dégâts, particules, phares
 │   └── weather/          # Système météo (pluie)
 ├── scenes/               # Scène de course
 ├── resources/            # VehicleConfig
@@ -128,8 +140,9 @@ cd jeu_libre_gaming_race_3d
 ## Feuille de route
 
 - **v0.1 Proto** — Physique de base, 1 voiture, 1 circuit ✅
-- **v0.2 Alpha** — 8 voitures, 3 circuits, IA, HUD complet ✅ *(actuel)*
-- **v0.3 Beta** — Garage/réglages, dégâts, mode carrière
+- **v0.2 Alpha** — 8 voitures, 3 circuits, IA, HUD complet ✅
+- **v0.3 Beta** — Garage, dégâts, championnat, options ✅ *(actuel)*
+- **v0.4** — Vrais modèles 3D (Blender), splitscreen local
 - **v1.0** — Contenu complet, multijoueur en ligne
 
 ## Contribuer

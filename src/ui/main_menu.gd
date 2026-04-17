@@ -29,7 +29,7 @@ func _ready() -> void:
 
 	# Version
 	var ver := Label.new()
-	ver.text = "v0.2.0-alpha — AGPLv3"
+	ver.text = "v0.3.1-beta — AGPLv3"
 	ver.add_theme_font_size_override("font_size", 12)
 	ver.add_theme_color_override("font_color", Color(0.3, 0.3, 0.4))
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
