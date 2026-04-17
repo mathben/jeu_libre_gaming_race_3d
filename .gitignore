@@ -32,3 +32,6 @@ gdextension/tests/test_diff
 # SCons build artifacts
 gdextension/.sconsign.dblite
 gdextension/src/*.os
+
+# Exports
+exports/

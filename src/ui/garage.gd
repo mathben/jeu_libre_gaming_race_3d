@@ -226,6 +226,37 @@ func _build_chassis_tab() -> void:
 	_add_slider(tab, "CG hauteur (m)", "cg_height", 0.15, 0.50, 0.01, "%.2f")
 	_add_slider(tab, "Poids F/R", "front_weight_ratio", 0.35, 0.55, 0.01, "%.2f")
 
+	# Color picker
+	var color_hbox := HBoxContainer.new()
+	color_hbox.add_theme_constant_override("separation", 10)
+	tab.add_child(color_hbox)
+	var color_lbl := Label.new()
+	color_lbl.text = "Couleur carrosserie"
+	color_lbl.add_theme_font_size_override("font_size", 14)
+	color_hbox.add_child(color_lbl)
+
+	var colors: Array[Color] = [
+		Color(0.85, 0.0, 0.0, 1), Color(0.0, 0.2, 0.7, 1), Color(0.1, 0.1, 0.1, 1),
+		Color(0.95, 0.95, 0.95, 1), Color(0.9, 0.7, 0.0, 1), Color(0.0, 0.6, 0.3, 1),
+		Color(0.6, 0.0, 0.6, 1), Color(0.2, 0.5, 0.8, 1), Color(1.0, 0.4, 0.0, 1),
+		Color(0.0, 0.8, 0.8, 1),
+	]
+	for c in colors:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(30, 30)
+		var style := StyleBoxFlat.new()
+		style.bg_color = c
+		style.set_corner_radius_all(4)
+		btn.add_theme_stylebox_override("normal", style)
+		btn.add_theme_stylebox_override("hover", style)
+		btn.add_theme_stylebox_override("pressed", style)
+		btn.pressed.connect(_on_color_picked.bind(c))
+		color_hbox.add_child(btn)
+
+func _on_color_picked(color: Color) -> void:
+	if "body_color" in _config:
+		_config.body_color = color
+
 func _reset_defaults() -> void:
 	for prop in _original_values:
 		if prop == "gear_ratios":

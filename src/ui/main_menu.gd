@@ -13,6 +13,7 @@ func _ready() -> void:
 	%ChampionshipButton.pressed.connect(_on_championship)
 	%TimeTrialButton.pressed.connect(_on_time_trial)
 	%RecordsButton.pressed.connect(_on_records)
+	%CreditsButton.pressed.connect(_on_credits)
 	%QuitButton.pressed.connect(_on_quit)
 
 	# Add best time display if available
@@ -47,6 +48,9 @@ func _on_time_trial() -> void:
 
 func _on_records() -> void:
 	get_tree().change_scene_to_file("res://src/ui/records_screen.tscn")
+
+func _on_credits() -> void:
+	get_tree().change_scene_to_file("res://src/ui/credits.tscn")
 
 func _on_quit() -> void:
 	get_tree().quit()
