@@ -30,6 +30,10 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	# Place marks at rear wheel positions
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+
 	for offset_x in [-0.775, 0.775]:
 		var world_pos: Vector3 = t.origin + t.basis * Vector3(offset_x, -0.3, -1.3)
 		world_pos.y = 0.005  # just above ground
@@ -40,11 +44,10 @@ func _physics_process(_delta: float) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = quad
 		mi.material_override = _mark_mat
+		scene.add_child(mi)
 		mi.global_position = world_pos
 		mi.rotate_x(-PI / 2.0)
 		mi.rotate_y(atan2(vel.x, vel.z))
-
-		get_tree().current_scene.add_child(mi)
 		_marks.append(mi)
 
 	# Cleanup old marks
