@@ -5,6 +5,7 @@
 #include <godot_cpp/classes/ray_cast3d.hpp>
 #include "tire_model.h"
 #include "suspension.h"
+#include "tire_thermal.h"
 
 namespace godot {
 
@@ -33,6 +34,7 @@ private:
     double axle_fz = 0.0;  // ARB force from VehicleBody
 
     Ref<TireModel> tire_model;
+    TireThermal thermal;
     RayCast3D* raycast = nullptr;
 
 public:
@@ -70,6 +72,9 @@ public:
     double get_suspension_rest_length() const;
     void set_wheel_radius(double val);
     double get_wheel_radius() const;
+    double get_tire_temp() const;
+    double get_tire_wear() const;
+    double get_tire_grip_factor() const;
 
 protected:
     static void _bind_methods();

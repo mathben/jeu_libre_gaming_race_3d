@@ -119,6 +119,12 @@ void Wheel::update_physics(
     // Tire forces (Speed Dreams model)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
+    // Tire thermal: update temperature, wear, grip
+    double combined_slip = sqrt(sx * sx + sy * sy);
+    thermal.update(dt, combined_slip, vertical_load, angular_velocity * wheel_radius, fx, fy);
+    fx *= thermal.grip_factor;
+    fy *= thermal.grip_factor;
+
     // Force relaxation (Speed Dreams: FLOAT_RELAXATION2, rate=50 → 50% smoothing)
     double relax = 0.5;
     double raw_fx = fx;
@@ -181,3 +187,6 @@ void Wheel::set_suspension_damping(double val) {
 double Wheel::get_suspension_damping() const { return susp.bump.C1; }
 void Wheel::set_wheel_radius(double val) { wheel_radius = val; }
 double Wheel::get_wheel_radius() const { return wheel_radius; }
+double Wheel::get_tire_temp() const { return thermal.T - 273.15; }  // return Celsius
+double Wheel::get_tire_wear() const { return thermal.wear * 100.0; }  // return percentage
+double Wheel::get_tire_grip_factor() const { return thermal.grip_factor; }
