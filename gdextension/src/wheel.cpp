@@ -143,9 +143,9 @@ void Wheel::update_physics(
     double wheel_inertia = 0.5 * wheel_mass * wheel_radius * wheel_radius;
     angular_velocity += (net_torque / wheel_inertia) * dt;
 
-    // Hard clamp: wheel cannot spin more than 1.3x ground speed
+    // Hard clamp: wheel cannot spin more than 1.2x ground speed
     double ground_angular = vx / std::max(wheel_radius, 0.1);
-    double max_angular = std::abs(ground_angular) * 1.3 + 5.0;  // +5 rad/s for low speed start
+    double max_angular = std::abs(ground_angular) * 1.2 + 15.0;  // +15 rad/s for launch
     angular_velocity = std::clamp(angular_velocity, -max_angular, max_angular);
 
     if (brake_torque > 0.0 && std::abs(angular_velocity) < 0.1 && std::abs(throttle_torque) < 0.1) {

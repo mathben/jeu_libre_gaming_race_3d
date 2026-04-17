@@ -197,13 +197,6 @@ void VehicleBody::_physics_process(double delta) {
         total_torque += up * yaw;
     }
 
-    // DEBUG: log total force once per second
-    static int _fdbg = 0;
-    if (++_fdbg % 120 == 0 && input_throttle > 0.5) {
-        double spd = velocity.length() * 3.6;
-        godot::UtilityFunctions::print("BODY: spd=", spd, " force=(", total_force.x, ",", total_force.y, ",", total_force.z, ") gear=", current_gear);
-    }
-
     // Apply net drive force at center (no roll torque from drive forces)
     apply_central_force(total_force);
     // Apply yaw torque for steering response
