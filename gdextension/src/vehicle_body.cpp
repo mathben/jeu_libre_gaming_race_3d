@@ -197,6 +197,13 @@ void VehicleBody::_physics_process(double delta) {
         total_torque += up * yaw;
     }
 
+    // DEBUG: log total force once per second
+    static int _fdbg = 0;
+    if (++_fdbg % 120 == 0 && input_throttle > 0.5) {
+        double spd = velocity.length() * 3.6;
+        godot::UtilityFunctions::print("BODY: spd=", spd, " force=(", total_force.x, ",", total_force.y, ",", total_force.z, ") gear=", current_gear);
+    }
+
     // Apply net drive force at center (no roll torque from drive forces)
     apply_central_force(total_force);
     // Apply yaw torque for steering response
@@ -269,40 +276,30 @@ void VehicleBody::update_weight_distribution(double *loads, double delta) {
 
 void VehicleBody::update_engine(double dt) {
     // Calculate RPM from rear wheel speed
-    double avg_wheel_rpm = 0.0;
-    int count = 0;
-    for (int i = 2; i < 4; i++) {
-        if (wheels[i]) {
-            avg_wheel_rpm += wheels[i]->get_rpm();
-            count++;
-        }
-    }
-    if (count > 0) avg_wheel_rpm /= count;
+    // Engine RPM from ground speed (not wheel RPM — wheels may spin)
+    double speed_ms = get_linear_velocity().length();
+    double wheel_circ = 2.0 * Math_PI * 0.33;
+    double ground_wheel_rpm = (speed_ms / std::max(wheel_circ, 0.1)) * 60.0;
 
     double gear = std::abs(gear_ratios[current_gear]);
     if (gear > 0.001) {
-        engine_rpm = avg_wheel_rpm * gear * final_drive_ratio;
+        engine_rpm = ground_wheel_rpm * gear * final_drive_ratio;
     }
     engine_rpm = std::clamp(engine_rpm, engine_idle_rpm, engine_max_rpm);
 
-    // Auto-shift: use clamped engine RPM (not raw wheel RPM)
+    // Auto-shift based on ground-speed RPM
     int max_gear = gear_ratios.size() - 1;
     while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
 
-    double shift_up_rpm = engine_max_rpm * 0.70;
-    double shift_down_rpm = engine_max_rpm * 0.25;
+    double shift_up_rpm = engine_max_rpm * 0.75;
+    double shift_down_rpm = engine_max_rpm * 0.30;
 
-    // Use engine_rpm which is already clamped
     if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
         if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
             current_gear++;
         }
     } else if (engine_rpm <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
-        // Only downshift if actual car speed warrants it
-        double speed_kmh = get_linear_velocity().length() * 3.6;
-        if (speed_kmh < current_gear * 15.0) {  // rough: gear 2 below 30, gear 3 below 45, etc
-            current_gear--;
-        }
+        current_gear--;
     }
 }
 

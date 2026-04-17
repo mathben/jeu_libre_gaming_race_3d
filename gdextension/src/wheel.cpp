@@ -109,36 +109,17 @@ void Wheel::update_physics(
         sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Traction control: limit wheel spin to near peak grip
-    double max_slip = 0.10;
+    // Traction control: clamp wheel spin to prevent runaway
     double effective_throttle = throttle_torque;
-    if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
-        // Hard proportional cut — the more spin, the less torque
-        double ratio = max_slip / std::max(std::abs(sx), 0.01);
-        effective_throttle = throttle_torque * ratio * ratio;  // quadratic falloff
-    }
-    // Also directly limit wheel spin acceleration when way over
-    if (std::abs(sx) > 0.3) {
-        angular_velocity *= 0.98;  // bleed off excess spin
+    double wheel_speed_abs = std::abs(angular_velocity * wheel_radius);
+    double ground_speed_abs = std::max(std::abs(vx), 0.1);
+    if (wheel_speed_abs > ground_speed_abs * 1.3 && throttle_torque > 0.0) {
+        // Wheel spinning 30% faster than ground — cut throttle proportionally
+        effective_throttle = throttle_torque * (ground_speed_abs * 1.3 / std::max(wheel_speed_abs, 0.1));
     }
 
-    // Tire forces (Speed Dreams model)
+    // Tire forces (Pacejka)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
-
-    // Tire thermal: update temperature, wear, grip
-    double combined_slip = sqrt(sx * sx + sy * sy);
-    thermal.update(dt, combined_slip, vertical_load, angular_velocity * wheel_radius, fx, fy);
-    fx *= thermal.grip_factor;
-    fy *= thermal.grip_factor;
-
-    // Force relaxation (Speed Dreams: FLOAT_RELAXATION2, rate=50 → 50% smoothing)
-    double relax = 0.5;
-    double raw_fx = fx;
-    double raw_fy = fy;
-    fx = prev_fx + relax * (raw_fx - prev_fx);
-    fy = prev_fy + relax * (raw_fy - prev_fy);
-    prev_fx = raw_fx;
-    prev_fy = raw_fy;
 
     // Rolling resistance (Speed Dreams: wheel.cpp:774)
     double kRollRes = 0.015;
