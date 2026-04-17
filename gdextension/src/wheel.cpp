@@ -1,4 +1,5 @@
 #include "wheel.h"
+#include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 #include <algorithm>
 
@@ -108,12 +109,12 @@ void Wheel::update_physics(
         sy = (vy > 0) ? 1.0 : -1.0;
     }
 
-    // Traction control: gentle reduction past optimal slip
-    double max_slip = 0.25;
+    // Traction control: hard cut when wheels spin too much
+    double max_slip = 0.12;  // peak Pacejka grip around 0.08-0.12
     double effective_throttle = throttle_torque;
     if (std::abs(sx) > max_slip && throttle_torque > 0.0) {
-        double slip_excess = (std::abs(sx) - max_slip) / (1.0 - max_slip);
-        effective_throttle = throttle_torque * (1.0 - std::clamp(slip_excess, 0.0, 0.7));
+        double slip_excess = (std::abs(sx) - max_slip) / (0.5 - max_slip);
+        effective_throttle = throttle_torque * std::max(1.0 - slip_excess, 0.05);
     }
 
     // Tire forces (Speed Dreams model)
@@ -124,6 +125,16 @@ void Wheel::update_physics(
     thermal.update(dt, combined_slip, vertical_load, angular_velocity * wheel_radius, fx, fy);
     fx *= thermal.grip_factor;
     fy *= thermal.grip_factor;
+
+    // DEBUG wheel forces
+    static int _wdbg = 0;
+    if (++_wdbg % 480 == 0 && throttle_torque > 10.0) {
+        godot::UtilityFunctions::print(
+            "WHEEL: Fz=", vertical_load, " sx=", sx, " sy=", sy,
+            " fx=", fx, " fy=", fy, " grip=", thermal.grip_factor,
+            " T=", thermal.T - 273.15, " wear=", thermal.wear * 100
+        );
+    }
 
     // Force relaxation (Speed Dreams: FLOAT_RELAXATION2, rate=50 → 50% smoothing)
     double relax = 0.5;

@@ -11,13 +11,13 @@ void TireThermal::update(
     // === HEAT GAIN ===
     // From Speed Dreams wheel.cpp:1029-1043
 
-    // Hysteresis heat (rolling + slip)
-    double hysteresis = 0.05 * sqrt(std::max(1.0 - wear * 0.25, 0.0)) + 0.5 * slip * 2.0;
+    // Hysteresis heat (rolling + slip) — reduced from Speed Dreams for gameplay
+    double hysteresis = 0.005 * sqrt(std::max(1.0 - wear * 0.25, 0.0)) + 0.05 * slip * 2.0;
     double energy_gain = vertical_load * std::abs(wheel_speed) * dt * hysteresis;
 
-    // Lateral + longitudinal force heating
+    // Lateral + longitudinal force heating — reduced 100x for slower warm-up
     double force_total = sqrt(fx * fx + fy * fy);
-    double energy_mod = force_total * std::abs(force_total) * dt * 0.0004;
+    double energy_mod = force_total * std::abs(force_total) * dt * 0.000004;
 
     // === HEAT LOSS ===
     // Convection: h(v) = 5.9 + 3.7 * wheel_speed

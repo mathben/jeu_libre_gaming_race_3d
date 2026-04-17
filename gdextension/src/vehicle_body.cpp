@@ -1,4 +1,5 @@
 #include "vehicle_body.h"
+#include <godot_cpp/variant/utility_functions.hpp>
 #include <cmath>
 #include <algorithm>
 
@@ -108,6 +109,18 @@ void VehicleBody::_physics_process(double delta) {
     double spin_left = wheels[2] ? wheels[2]->get_angular_velocity() : 0.0;
     double spin_right = wheels[3] ? wheels[3]->get_angular_velocity() : 0.0;
     rear_diff.update(drive_torque, spin_left, spin_right, torque_left, torque_right);
+
+    // DEBUG: print physics state every second
+    static int _dbg_frame = 0;
+    if (++_dbg_frame % 120 == 0 && input_throttle > 0.1) {
+        double spd = get_linear_velocity().length() * 3.6;
+        godot::UtilityFunctions::print(
+            "SPD:", spd, " RPM:", engine_rpm, " GEAR:", current_gear,
+            " TQ:", drive_torque, " MASS:", get_mass(),
+            " LOAD_RL:", loads[2], " LOAD_RR:", loads[3],
+            " THR:", input_throttle
+        );
+    }
 
     // 4. Brake torque
     double front_brake = max_brake_torque * input_brake * brake_bias * 0.5;
@@ -281,21 +294,24 @@ void VehicleBody::update_engine(double dt) {
     }
     engine_rpm = std::clamp(engine_rpm, engine_idle_rpm, engine_max_rpm);
 
-    // Auto-shift
-    double shift_up_rpm = engine_max_rpm * 0.85;
-    double shift_down_rpm = engine_max_rpm * 0.30;
-
+    // Auto-shift based on ground speed, not wheel RPM (wheels may spin)
+    double speed_ms = get_linear_velocity().length();
     int max_gear = gear_ratios.size() - 1;
-    // Skip trailing zero-ratio slots
-    while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) {
-        max_gear--;
-    }
+    while (max_gear > 0 && std::abs(gear_ratios[max_gear]) < 0.01) max_gear--;
 
-    if (engine_rpm >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
+    // Calculate what RPM would be at current speed in each gear
+    double wheel_circumference = 2.0 * Math_PI * 0.33;  // avg wheel radius
+    double ground_rpm = (speed_ms / std::max(wheel_circumference, 0.1)) * 60.0;
+
+    double rpm_in_current = ground_rpm * std::abs(gear_ratios[current_gear]) * final_drive_ratio;
+    double shift_up_rpm = engine_max_rpm * 0.85;
+    double shift_down_rpm = engine_max_rpm * 0.25;
+
+    if (rpm_in_current >= shift_up_rpm && current_gear < max_gear && current_gear > 0) {
         if (current_gear + 1 < gear_ratios.size() && std::abs(gear_ratios[current_gear + 1]) > 0.01) {
             current_gear++;
         }
-    } else if (engine_rpm <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
+    } else if (rpm_in_current <= shift_down_rpm && current_gear > 1 && input_throttle > 0.1) {
         current_gear--;
     }
 }
