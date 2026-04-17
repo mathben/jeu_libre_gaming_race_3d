@@ -125,10 +125,9 @@ void Wheel::update_physics(
     // Tire forces (Pacejka)
     tire_model->calculate_forces(sx, sy, vertical_load, ground_friction, fx, fy);
 
-    // Fade forces at low speed to prevent oscillation
+    // Fade LATERAL forces only at low speed (prevents pirouettes but keeps acceleration)
     if (speed < 5.0) {
-        double fade = speed / 5.0;  // 0 at standstill, 1 at 5 m/s (18 km/h)
-        fx *= fade;
+        double fade = speed / 5.0;
         fy *= fade;
     }
 
