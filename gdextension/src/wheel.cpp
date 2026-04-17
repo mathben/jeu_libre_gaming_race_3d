@@ -52,7 +52,7 @@ void Wheel::update_physics(
     double dt, double throttle_torque, double brake_torque,
     Vector3 body_velocity, double vertical_load_hint
 ) {
-    if (!tire_model.is_valid() || !raycast || !is_inside_tree()) {
+    if (!tire_model.is_valid() || !raycast || !is_inside_tree() || !raycast->is_inside_tree()) {
         return;
     }
 

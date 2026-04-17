@@ -130,7 +130,7 @@ void VehicleBody::_physics_process(double delta) {
     Vector3 local_velocity = t.basis.xform_inv(velocity);
 
     for (int i = 0; i < 4; i++) {
-        if (!wheels[i]) continue;
+        if (!wheels[i] || !wheels[i]->is_inside_tree()) continue;
 
         // Steering: front wheels only
         if (i < 2) {
