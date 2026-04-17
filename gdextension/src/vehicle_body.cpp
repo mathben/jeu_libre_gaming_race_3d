@@ -120,9 +120,11 @@ void VehicleBody::_physics_process(double delta) {
     double front_brake = max_brake_torque * input_brake * brake_bias * 0.5;
     double rear_brake = max_brake_torque * input_brake * (1.0 - brake_bias) * 0.5;
 
-    // 5. Steering
-    double max_steer_angle = 0.55; // ~31 degrees
-    double steer_rad = input_steer * max_steer_angle;
+    // 5. Steering — reduce at high speed (realistic)
+    double max_steer_angle = 0.55; // ~31 degrees at low speed
+    double speed_kmh = get_linear_velocity().length() * 3.6;
+    double speed_factor = 1.0 / (1.0 + speed_kmh / 60.0);  // halved at 60 km/h
+    double steer_rad = input_steer * max_steer_angle * speed_factor;
 
     // 6. Update each wheel
     Vector3 velocity = get_linear_velocity();
