@@ -101,6 +101,45 @@ func _save_frames() -> void:
 		meta.store_string("\nTo convert to video:\n")
 		meta.store_string("ffmpeg -framerate %d -i frame_%%05d.png -c:v libx264 -pix_fmt yuv420p recording.mp4\n" % _fps)
 
-	print("[VideoRecorder] Saved! Convert with: ffmpeg -framerate %d -i %s/frame_%%05d.png -c:v libx264 output.mp4" % [_fps, folder])
+	print("[VideoRecorder] Frames saved. Starting ffmpeg conversion...")
+
+	# Convert to mp4 in background thread
+	var real_folder: String = ProjectSettings.globalize_path(folder)
+	var real_save_dir: String = ProjectSettings.globalize_path(save_dir)
+	var output_mp4: String = real_save_dir + "/recording_" + timestamp + ".mp4"
+
+	var args: PackedStringArray = PackedStringArray([
+		"-framerate", str(_fps),
+		"-i", real_folder + "/frame_%05d.png",
+		"-c:v", "libx264",
+		"-pix_fmt", "yuv420p",
+		"-y",
+		output_mp4
+	])
+
+	var thread := Thread.new()
+	thread.start(_run_ffmpeg.bind(args, real_folder, output_mp4))
 
 	_frames.clear()
+
+func _run_ffmpeg(args: PackedStringArray, frames_folder: String, output_path: String) -> void:
+	print("[VideoRecorder] ffmpeg converting to: ", output_path)
+	var result: int = OS.execute("ffmpeg", args)
+	if result == 0:
+		print("[VideoRecorder] Video saved: ", output_path)
+		# Clean up PNG frames
+		var dir := DirAccess.open(frames_folder)
+		if dir:
+			dir.list_dir_begin()
+			var file := dir.get_next()
+			while file != "":
+				if file.ends_with(".png") or file == "info.txt":
+					dir.remove(file)
+				file = dir.get_next()
+			dir.list_dir_end()
+			# Remove empty folder
+			DirAccess.remove_absolute(frames_folder)
+		print("[VideoRecorder] Frames cleaned up.")
+	else:
+		print("[VideoRecorder] ffmpeg failed (code %d). Frames kept in: %s" % [result, frames_folder])
+		print("[VideoRecorder] Install ffmpeg: sudo apt install ffmpeg")
