@@ -96,17 +96,21 @@ void Wheel::update_physics(
 
     double wheel_speed = angular_velocity * wheel_radius;
     double vx = body_velocity.dot(forward);
-    if (std::abs(vx) > 0.5 || std::abs(wheel_speed) > 0.5) {
+    double vy = body_velocity.dot(right);
+    double speed = body_velocity.length();
+
+    // Longitudinal slip — use max of vx and wheel_speed as denominator
+    if (std::abs(vx) > 1.0 || std::abs(wheel_speed) > 1.0) {
         double denom = std::max(std::abs(vx), std::abs(wheel_speed));
         sx = (wheel_speed - vx) / denom;
     }
-    sx = std::clamp(sx, -1.0, 1.0);
+    sx = std::clamp(sx, -0.5, 0.5);  // limit to ±0.5 — Pacejka peak is at ~0.1
 
-    double vy = body_velocity.dot(right);
-    if (std::abs(vx) > 0.5) {
-        sy = sin(atan2(vy, std::abs(vx)));
-    } else if (std::abs(vy) > 0.1) {
-        sy = (vy > 0) ? 1.0 : -1.0;
+    // Lateral slip — proportional to slip angle, not binary
+    if (speed > 1.0) {
+        double slip_angle = atan2(vy, std::max(std::abs(vx), 1.0));
+        sy = sin(slip_angle);
+        sy = std::clamp(sy, -0.5, 0.5);  // limit lateral slip too
     }
 
     // Traction control: clamp wheel spin to prevent runaway
@@ -139,7 +143,6 @@ void Wheel::update_physics(
     roll_res = vertical_load * kRollRes;
 
     // Self-aligning torque (Speed Dreams: wheel.cpp:760-767)
-    double speed = body_velocity.length();
     if (std::abs(sy) > 0.000001 && speed > 1.5) {
         double optimal_slip = 0.1;
         double align_factor = 0.6;
